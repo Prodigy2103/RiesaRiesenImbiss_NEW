@@ -10,12 +10,18 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class HeaderComponent {
   get currentStatus(): 'open' | 'closing-soon' | 'closed' {
-    const now = new Date(), day = now.getDay();
-    const time = now.getHours() + now.getMinutes() / 60;
-    const [open, close] = day === 0 ? [13, 20] : [11, 21.5];
+    const currentDate = new Date();
+    if (currentDate.getDay() === 0) {
+      return 'closed';
+    }
+    const currentHourDecimal = currentDate.getHours() + currentDate.getMinutes() / 60;
+    const openingHour = 11;
+    const closingHour = 21.5;
 
-    if (time < open || time >= close) return 'closed';
-    return (close - time <= 0.51) ? 'closing-soon' : 'open';
+    if (currentHourDecimal < openingHour || currentHourDecimal >= closingHour) {
+      return 'closed';
+    }
+    return (closingHour - currentHourDecimal <= 0.51) ? 'closing-soon' : 'open';
   }
 
   get statusText(): string {
