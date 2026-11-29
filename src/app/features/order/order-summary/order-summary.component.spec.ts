@@ -67,6 +67,7 @@ describe('OrderSummaryComponent', () => {
   });
 
   it('sollte den Button aktivieren, wenn alle Pflichtfelder ausgefüllt sind', () => {
+    component.calculateMinTime(new Date('2026-11-02T14:00:00'));
     component.updateCustomerField('name', 'Max Mustermann');
     component.updateCustomerField('phone', '012345678901');
     component.updateCustomerField('scheduledTime', '18:00');
@@ -103,8 +104,8 @@ describe('OrderSummaryComponent', () => {
     expect(component.isOrderInvalid()).toBeFalse();
   });
 
-  it('sollte den Liefer-Button außerhalb der Lieferzeiten (Mo-Sa 11-21, So 13-19:30) sperren', () => {
-    component.calculateMinTime(new Date('2026-11-01T19:31:00'));
+  it('sollte den Liefer-Button außerhalb der Lieferzeiten (Mo-Sa 11-21, So geschlossen) sperren', () => {
+    component.calculateMinTime(new Date('2026-11-01T14:00:00'));
     expect(component.isDeliveryAvailable()).toBeFalse();
 
     component.setMode('delivery');
@@ -126,7 +127,21 @@ describe('OrderSummaryComponent', () => {
     expect(component.customer().scheduledTime).toBe('23:55');
   });
 
+  it('sollte sonntags auch Abholung deaktivieren und das Absenden blockieren', () => {
+    component.calculateMinTime(new Date('2026-11-01T14:00:00'));
+    expect(component.isPickupAvailable()).toBeFalse();
+    expect(component.isDeliveryAvailable()).toBeFalse();
+
+    component.updateCustomerField('name', 'Max Mustermann');
+    component.updateCustomerField('phone', '012345678901');
+    component.updateCustomerField('scheduledTime', '14:00');
+    fixture.detectChanges();
+
+    expect(component.isOrderInvalid()).toBeTrue();
+  });
+
   it('sollte nach 800ms Animation zum Checkout navigieren', fakeAsync(() => {
+    component.calculateMinTime(new Date('2026-11-02T14:00:00'));
     component.updateCustomerField('name', 'Max Mustermann');
     component.updateCustomerField('phone', '012345678901');
     component.updateCustomerField('scheduledTime', '18:00');

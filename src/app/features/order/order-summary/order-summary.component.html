@@ -114,13 +114,20 @@
                 @if (order.deliveryType() === 'delivery') {
                 <div class="delivery-hours-box">
                     <span class="hours-badge">UNSERE LIEFERZEITEN</span>
-                    <span class="hours-range">Mo – Sa: 11:00 – 21:00 Uhr • So: 13:00 – 19:30 Uhr</span>
+                    <span class="hours-range">Mo – Sa: 11:00 – 21:00 Uhr</span>
                 </div>
                 }
             </div>
 
+            @if (!isPickupAvailable() && !isDeliveryAvailable()) {
+            <div class="alert alert-danger">
+                Sonntags geschlossen – Heute sind leider keine Bestellungen oder Abholungen möglich.
+            </div>
+            }
+
             <div class="buttons-container">
-                <app-neon-button [class.active]="order.deliveryType() === 'pickup'" (click)="setMode('pickup')">
+                <app-neon-button [class.active]="order.deliveryType() === 'pickup'"
+                    [disabled]="!isPickupAvailable()" (click)="setMode('pickup')">
                     Abholung
                 </app-neon-button>
                 <app-neon-button [class.active]="order.deliveryType() === 'delivery'"
