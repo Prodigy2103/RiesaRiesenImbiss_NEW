@@ -11,290 +11,248 @@
 #orderflow-summary {
 	display: flex;
 	flex-direction: column;
-	padding: 1rem;
+	padding: 1rem 1.5rem 1.5rem;
 	gap: 1rem;
 	height: 100%;
-	overflow-y: auto;
-	overflow-x: hidden;
-	scrollbar-width: none;
-	-ms-overflow-style: none;
-
-	box-sizing: border-box;
 	width: 100%;
-
-	&::-webkit-scrollbar {
-		display: none;
-		width: 0;
-		height: 0;
-	}
+	box-sizing: border-box;
+	overflow: hidden;
 
 	.step-header {
 		@include all.fl($jc: space-between, $alit: center);
 		flex-shrink: 0;
-		margin-top: 1rem;
 
 		h2 {
-			font: 400 1.5rem 'Orbitron Medium', sans-serif;
+			font: 700 1.5rem 'Orbitron Medium', sans-serif;
 			margin: 0;
-			color: all.$imbiss-card-dark;
+			color: all.$text-main;
 		}
 	}
 
 	.summary-container {
 		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		flex-shrink: 0;
+		gap: 1.5rem;
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
 
 		@include list.order-summary-list-styles;
 	}
 
-	.extras-local {
+	.summary-card-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 1.1rem 1.4rem;
+		background: all.$imbiss-bg-light;
+		border-bottom: 1px solid rgba(all.$text-main, 0.08);
 		flex-shrink: 0;
 
-		.customer-form {
-			display: flex;
-			justify-content: space-evenly;
-			min-height: 10dvh;
-			background: rgba(0, 0, 0, 0.59);
-			padding: 1.5rem;
-			border-radius: 15px;
-			border: 1px solid rgba(all.$white, 0.1);
+		h3 {
+			margin: 0;
+			font: 700 1.15rem 'Orbitron Medium', serif;
+			color: #c45d0d;
+		}
 
-			.input-group {
-				@include all.fl($flexdir: column, $gap: 5px);
-
-				label {
-					font: 400 0.8rem 'Orbitron', sans-serif;
-					text-transform: uppercase;
-					color: all.$imbiss-orange;
-					opacity: 0.9;
-				}
-
-				input {
-					background: rgba(255, 255, 255, 0.05);
-					border: 1px solid rgba(255, 255, 255, 0.2);
-					padding: 0.8rem;
-					border-radius: 8px;
-					color: all.$white;
-					font-family: 'Orbitron', sans-serif;
-					transition: all 0.3s ease;
-					width: 100%;
-
-					&:focus {
-						border-color: all.$imbiss-orange;
-						outline: none;
-						box-shadow: 0 0 15px rgba(all.$imbiss-orange, 0.3);
-						background: rgba(255, 255, 255, 0.1);
-					}
-				}
-			}
+		.items-count-badge {
+			font: 700 0.78rem 'Orbitron Medium', sans-serif;
+			color: #a84d06;
+			background: rgba(all.$imbiss-orange, 0.14);
+			border: 1px solid rgba(all.$imbiss-orange, 0.35);
+			padding: 0.25rem 0.6rem;
+			border-radius: 0.45rem;
 		}
 	}
 
-	.delivery-toggle {
-		flex-shrink: 0;
-		width: 100%;
+	.summary-checkout-card {
+		flex: 0 0 400px;
+		width: 400px;
 		max-width: 100%;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: 1.5rem;
-		margin-top: 1.5rem;
-		box-sizing: border-box;
+		background: all.$imbiss-cream;
+		border: 1px solid rgba(all.$text-main, 0.1);
+		border-radius: 1.2rem;
+		overflow: hidden;
+		box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.08);
 
-		.scheduled-time-group {
-			width: 100%;
-			text-align: center;
-
-			label {
-				display: block;
-				margin-bottom: 0.5rem;
-				color: #000;
-				font: 400 1rem 'Orbitron', sans-serif;
-			}
-
-			.time-picker-wrapper {
-				@include all.fl($flexdir: column, $alit: center);
-				width: 100%;
-
-				input[type="time"] {
-					width: 90%;
-					max-width: 14rem;
-					background: rgba(255, 255, 255, 0.05);
-					border: 1px solid rgba(0, 0, 0, 0.2);
-					color: black;
-					padding: 0.8rem;
-					border-radius: 8px;
-					text-align: center;
-				}
-
-				.time-hint {
-					display: block;
-					font-size: 1rem;
-					color: rgba(0, 0, 0, 0.5);
-					margin-top: 0.3rem;
-				}
-			}
-
-			.delivery-hours-box {
-				@include all.fl($flexdir: column, $alit: center, $gap: 0.2rem);
-				margin: 0.6rem auto 0;
-				padding: 0.55rem 1rem;
-				max-width: 26rem;
-				background: all.$imbiss-card-dark;
-				border: 1px solid all.$imbiss-teal;
-				border-radius: 0.5rem;
-
-				.hours-badge {
-					font: 700 0.7rem 'Orbitron', monospace;
-					color: all.$imbiss-teal;
-					letter-spacing: 0.06rem;
-				}
-
-				.hours-range {
-					font: 600 0.8rem 'Orbitron', sans-serif;
-					color: all.$white;
-				}
-			}
+		.checkout-card-body {
+			flex: 1;
+			overflow-y: auto;
+			padding: 1.1rem 1.3rem;
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+			@include all.hide-scrollbar;
 		}
+	}
 
-		.buttons-container {
-			@include all.fl($jc: center, $alit: center, $gap: 2rem);
+	.buttons-container {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+
+		app-neon-button {
 			width: 100%;
+			display: block;
 
-			app-neon-button {
-				flex: 1;
-				max-width: 18rem;
-				display: flex;
-				justify-content: center;
-
-				&.active {
-					transform: scale(1.05);
-					opacity: 1;
-				}
-			}
-
-			@include all.mobile {
-				flex-direction: column;
-				gap: 1.2rem;
-
-				app-neon-button {
-					width: 90%;
-				}
+			&.active {
+				transform: translateY(-1px);
+				filter: drop-shadow(0 0.25rem 0.6rem rgba(232, 137, 42, 0.25));
 			}
 		}
 	}
 
-	label {
-		color: black;
-	}
+	.delivery-info-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 0.85rem;
+		background: all.$imbiss-bg-light;
+		border: 1px solid rgba(all.$text-main, 0.08);
+		border-radius: 0.75rem;
 
-	.total-bar {
-		flex-shrink: 0;
-		background: all.$imbiss-orange;
-		padding: 1.2rem 1.5rem;
-		border-radius: 12px;
-		@include all.fl($flexdir: column, $gap: 0.8rem);
-		min-height: 20dvh;
+		.delivery-hours-box {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.2rem;
+			padding: 0.5rem 0.75rem;
+			background: all.$imbiss-card-dark;
+			border-radius: 0.5rem;
 
-		p {
-			margin: 0;
-			font-weight: 800;
-			color: all.$white;
-			font-size: 1.1rem;
+			.hours-badge {
+				font: 700 0.68rem 'Orbitron', monospace;
+				color: all.$imbiss-teal;
+				letter-spacing: 0.06rem;
+			}
+
+			.hours-range {
+				font: 600 0.78rem 'Orbitron', sans-serif;
+				color: all.$white;
+			}
 		}
 
 		.zip-input-group {
-			@include all.fl($jc: flex-start, $alit: center, $gap: 1rem);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 0.75rem;
 
 			label {
-				font-family: 'Orbitron', sans-serif;
-				font-size: 1rem;
-				color: white;
-				font-weight: 600;
+				font: 700 0.82rem 'Orbitron', sans-serif;
+				color: all.$text-main;
 				text-transform: uppercase;
 			}
 
 			.neon-input {
-				width: 130px;
-				background: rgba(all.$imbiss-dark, 0.1);
-				border: 1px solid rgba(all.$imbiss-dark, 0.2);
-				padding: 0.4rem;
-				border-radius: 8px;
-				color: all.$white;
-				font-family: 'Orbitron', sans-serif;
-				font-weight: 700;
+				width: 7.5rem;
+				background: all.$white;
+				border: 1px solid rgba(all.$text-main, 0.2);
+				padding: 0.45rem 0.6rem;
+				border-radius: 0.5rem;
+				color: all.$text-main;
+				font: 700 0.95rem 'Orbitron', sans-serif;
 				text-align: center;
 				outline: none;
 
 				&:focus {
-					background: rgba(all.$white, 0.2);
-					border-color: all.$white;
+					border-color: all.$imbiss-orange;
+				}
+			}
+		}
+	}
+
+	.customer-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+
+		.input-group {
+			display: flex;
+			flex-direction: column;
+			gap: 0.3rem;
+
+			label {
+				font: 700 0.75rem 'Orbitron', sans-serif;
+				text-transform: uppercase;
+				color: #c45d0d;
+			}
+
+			input {
+				background: all.$white;
+				border: 1px solid rgba(all.$text-main, 0.18);
+				padding: 0.65rem 0.8rem;
+				border-radius: 0.55rem;
+				color: all.$text-main;
+				font: 500 0.92rem 'Segoe UI', sans-serif;
+				transition: border-color 0.2s ease, box-shadow 0.2s ease;
+				width: 100%;
+
+				&::placeholder {
+					color: rgba(all.$text-main, 0.42);
+				}
+
+				&:focus {
+					border-color: all.$imbiss-orange;
+					outline: none;
+					box-shadow: 0 0 0 3px rgba(all.$imbiss-orange, 0.18);
+				}
+
+				&.invalid-input {
+					border-color: #ef4444;
 				}
 			}
 		}
 
-		.total-row {
-			@include all.fl($jc: space-between, $alit: center);
-			width: 100%;
-			font-family: 'Orbitron', sans-serif;
-			font-size: 1rem;
-			color: all.$white;
-			border-top: 1px solid rgba(all.$imbiss-dark, 0.1);
-			padding-top: 0.5rem;
-
-			.text-danger {
-				color: #b30000;
-				font-weight: 900;
-			}
+		.scheduled-time-group .time-hint {
+			font-size: 0.78rem;
+			color: rgba(all.$text-main, 0.62);
 		}
 	}
 
-	.status-alerts {
-		flex-shrink: 0;
+	.alert {
 		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
-		position: relative;
-		z-index: 99;
-		width: 100%;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.5rem;
+		text-align: center;
+		font: 600 0.82rem 'Segoe UI', sans-serif;
 
-		.alert {
-			padding: 0.2rem 1rem;
-			border-radius: 0.25rem;
-			text-align: center;
-			font-weight: 600;
-			animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-			color: all.$white;
+		&.alert-danger {
+			background: #fef2f2;
+			border: 1px solid #fecaca;
+			color: #b91c1c;
+		}
 
-			&.alert-danger {
-				background: rgba(255, 77, 77, 0.9);
-				border-color: #ff4d4d;
-			}
+		&.alert-warning {
+			background: #fffbeb;
+			border: 1px solid #fde68a;
+			color: #b45309;
+		}
 
-			&.alert-warning {
-				background: rgba(all.$imbiss-orange, 0.9);
-				border-color: all.$imbiss-orange;
-			}
+		&.alert-success {
+			background: #f0fdf4;
+			border: 1px solid #bbf7d0;
+			color: #15803d;
+		}
+
+		&.alert-info {
+			background: all.$white;
+			border: 1px solid rgba(all.$text-main, 0.12);
+			color: rgba(all.$text-main, 0.75);
 		}
 	}
 
 	.actions {
-		flex-shrink: 0;
-		width: 100%;
-		margin: 2rem 0;
-		padding: 0;
-		@include all.fl($jc: center, $alit: center);
-		pointer-events: all;
+		margin-top: auto;
+		padding-top: 0.5rem;
 
 		app-neon-button {
 			width: 100%;
-			max-width: 22rem;
-			margin: 0 auto;
 			display: block;
-			cursor: pointer;
 
 			&[disabled] {
 				pointer-events: none;
@@ -304,87 +262,35 @@
 	}
 
 	@include all.tablet {
-		.step-header h2 {
-			font-size: 1.4rem;
+		padding: 0.75rem 1rem 1.25rem;
+		overflow-y: auto;
+
+		.summary-container {
+			flex-direction: column;
+			overflow: visible;
+			flex: none;
 		}
 
-		.summary-container .summary-list {
-			height: auto;
-			max-height: 25dvh;
+		.summary-list-card .summary-list {
+			max-height: 36dvh;
 
 			.summary-row {
-				@include all.fl($flexdir: column, $alit: stretch, $gap: 0.5rem);
-				padding: 1rem;
-
-				.item-info {
-					width: 100%;
-					justify-content: space-between;
-				}
+				flex-direction: column;
+				align-items: stretch;
 
 				.item-controls {
-					width: 100%;
-					justify-content: center;
-				}
-
-				.item-price {
-					text-align: center;
-					width: 100%;
-					border-top: 1px solid rgba(all.$white, 0.1);
+					justify-content: space-between;
 				}
 			}
 		}
 
-		.extras-local .customer-form {
-			flex-direction: column;
-			gap: 1.2rem;
-			padding: 1.2rem;
+		.summary-checkout-card {
+			flex: none;
+			width: 100%;
 
-			.input-group {
-				width: 100%;
+			.checkout-card-body {
+				overflow: visible;
 			}
-		}
-
-		.delivery-toggle {
-			flex-direction: row;
-			justify-content: center;
-
-			.scheduled-time-group {
-				width: 100%;
-			}
-
-			app-neon-button {
-				width: 45%;
-				max-width: none;
-			}
-		}
-
-		.total-bar {
-			min-height: auto;
-
-			.zip-input-group {
-				flex-direction: column;
-				align-items: flex-start;
-
-				.neon-input {
-					width: 100%;
-				}
-			}
-		}
-	}
-
-	@include all.mobile {
-		.delivery-toggle {
-			flex-direction: column;
-
-			app-neon-button {
-				width: 100%;
-			}
-		}
-
-		.step-header {
-			flex-direction: row;
-			align-items: flex-start;
-			gap: 0.5rem;
 		}
 	}
 }

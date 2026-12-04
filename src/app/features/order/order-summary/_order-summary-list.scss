@@ -1,118 +1,125 @@
 @use '../../../../../public/styles/all_styles.scss' as all;
 
 @mixin order-summary-list-styles {
+	.summary-list-card {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		background: all.$imbiss-cream;
+		border: 1px solid rgba(all.$text-main, 0.1);
+		border-radius: 1.2rem;
+		overflow: hidden;
+		box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.08);
+	}
+
 	.summary-list {
-		height: 16dvh;
+		flex: 1;
 		overflow-y: auto;
-		padding-right: 5px;
-
-		&::-webkit-scrollbar {
-			width: 4px;
-		}
-
-		&::-webkit-scrollbar-thumb {
-			background: all.$imbiss-orange;
-			border-radius: 10px;
-		}
+		padding: 0.9rem 1.1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		@include all.hide-scrollbar;
 
 		.summary-row {
-			@include all.fl($jc: space-between, $alit: center, $gap: 3rem);
-			background: rgba(all.$white, 0.05);
-			padding: 1rem;
-			border-radius: 12px;
-			border: 1px solid rgba(all.$white, 0.1);
-			margin-bottom: 0.5rem;
+			@include all.fl($jc: space-between, $alit: center, $gap: 1rem);
+			background: all.$white;
+			padding: 0.85rem 1rem;
+			border-radius: 0.8rem;
+			border: 1px solid rgba(all.$text-main, 0.07);
+			transition: border-color 0.2s ease, background 0.2s ease;
+
+			&:hover {
+				background: all.$imbiss-bg-light;
+				border-color: rgba(all.$imbiss-orange, 0.45);
+			}
 
 			.item-info {
-				background: rgba(0, 0, 0, 0.59);
-				width: 50%;
-				padding: 0.3rem 0 0.3rem 1rem;
-				border-radius: 0.8rem;
-				@include all.fl($alit: center, $gap: 1rem);
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 0.35rem;
 
 				.main-item-line {
 					display: flex;
-					flex-direction: row;
 					align-items: center;
-					gap: 0.2rem;
+					gap: 0.65rem;
+
+					.qty {
+						display: inline-flex;
+						align-items: center;
+						justify-content: center;
+						min-width: 2.2rem;
+						height: 1.75rem;
+						padding: 0 0.4rem;
+						border-radius: 0.4rem;
+						background: all.$imbiss-bg-light;
+						border: 1px solid rgba(all.$imbiss-orange, 0.45);
+						color: #c45d0d;
+						font: 700 0.82rem 'Orbitron Medium', sans-serif;
+						flex-shrink: 0;
+					}
 
 					.name {
-						font: 1.1rem 'Terminus', sans-serif;
-					}
-
-					.extra {
-						color: rgba(all.$white, 0.7);
-						font-size: 0.8rem;
-					}
-
-					.extra-badge {
-						background: rgba(all.$imbiss-orange, 0.15);
-						color: all.$imbiss-orange;
-						padding: 1px 6px;
-						border-radius: 4px;
-						font-size: 0.7rem;
-						border: 1px solid rgba(all.$imbiss-orange, 0.3);
+						font: 600 0.95rem 'Segoe UI', sans-serif;
+						color: all.$text-main;
+						line-height: 1.25;
 					}
 				}
 
-				.extras-block {
+				.item-extras-inline {
 					display: flex;
-					flex-direction: column;
-					gap: 0.2rem;
-					margin-top: 0.3rem;
+					flex-wrap: wrap;
+					gap: 0.35rem;
+					padding-left: 2.85rem;
 
-					.extra-tag {
-						font-size: 0.8rem;
-						color: rgba(all.$white, 0.6);
-						display: flex;
-						align-items: center;
-						gap: 0.4rem;
-
-						&::before {
-							content: '+';
-							color: all.$imbiss-orange;
-							font-weight: 700;
-						}
+					.extra-badge {
+						background: rgba(all.$imbiss-orange, 0.12);
+						color: #a84d06;
+						padding: 0.12rem 0.5rem;
+						border-radius: 0.35rem;
+						font: 600 0.75rem 'Segoe UI', sans-serif;
+						border: 1px solid rgba(all.$imbiss-orange, 0.3);
 					}
 				}
 			}
 
 			.item-controls {
-				@include all.fl($alit: center, $gap: 0.8rem);
+				@include all.fl($alit: center, $gap: 0.6rem);
+				flex-shrink: 0;
 
-				.ctrl-btn {
-					background: rgba(all.$white, 0.1);
-					border: 1px solid rgba(all.$white, 0.2);
-					color: all.$white;
-					width: 28px;
-					height: 28px;
-					border-radius: 6px;
-					font-size: 1.1rem;
-					cursor: pointer;
-					@include all.fl($jc: center, $alit: center);
-					transition: all 0.2s;
-
-					&:hover {
-						background: all.$imbiss-orange;
-						border-color: all.$imbiss-orange;
-						color: all.$imbiss-dark;
-					}
-				}
-
-				.qty {
-					font: 700 1rem 'Orbitron', sans-serif;
-					min-width: 20px;
-					text-align: center;
-					color: all.$white;
+				.item-price {
+					font: 700 1rem 'Orbitron Medium', sans-serif;
+					font-variant-numeric: tabular-nums;
+					color: #c45d0d;
+					min-width: 5.2rem;
+					text-align: right;
+					white-space: nowrap;
 				}
 			}
+		}
+	}
 
-			.item-price {
-				font: 700 1rem 'Orbitron', sans-serif;
-				color: all.$imbiss-dark;
-				min-width: 60px;
-				text-align: right;
-			}
+	.summary-total-footer {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 1rem 1.4rem;
+		background: all.$imbiss-bg-light;
+		border-top: 1px solid rgba(all.$text-main, 0.08);
+
+		.total-label {
+			font: 700 1rem 'Orbitron Medium', sans-serif;
+			color: all.$text-main;
+			text-transform: uppercase;
+		}
+
+		.total-amount {
+			font: 700 1.35rem 'Orbitron Medium', sans-serif;
+			font-variant-numeric: tabular-nums;
+			color: #c45d0d;
 		}
 	}
 }

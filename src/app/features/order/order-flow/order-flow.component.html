@@ -16,18 +16,23 @@
             <a href="tel:+4935256577365">telefonische Bestellung: <span>03525/6577365</span></a>
         </div>
 
+        <div class="category-filter-bar" role="tablist" aria-label="Kategorien filtern">
+            @for (filterOption of categoryFilterOptions; track filterOption.key) {
+            <button type="button" class="filter-pill" [class.active]="activeCategoryFilter() === filterOption.key"
+                (click)="setCategoryFilter(filterOption.key)">
+                {{ filterOption.label }}
+                @if (filterOption.key === 'all') {
+                <span class="filter-count">({{ categories().length }})</span>
+                }
+            </button>
+            }
+        </div>
+
         <div class="menu-grid">
-            @for (cat of categories(); track cat.key) {
-            <div class="food-card">
+            @for (cat of filteredCategories(); track cat.key) {
+            <div class="food-card" (click)="passCategory(cat.key, $event)">
                 <div class="image-container">
                     <img [src]="cat.img" [alt]="cat.label" />
-
-                    <div class="hover-details">
-                        <app-neon-button variant="link" class="modal-close-neon"
-                            (click)="passCategory(cat.key, $event)">
-                            Wählen
-                        </app-neon-button>
-                    </div>
                 </div>
 
                 <div class="card-info">
@@ -39,6 +44,10 @@
                         </span>
                         }
                     </div>
+                    <app-neon-button variant="primary" class="card-select-btn"
+                        (click)="passCategory(cat.key, $event)">
+                        Auswählen
+                    </app-neon-button>
                 </div>
             </div>
             }

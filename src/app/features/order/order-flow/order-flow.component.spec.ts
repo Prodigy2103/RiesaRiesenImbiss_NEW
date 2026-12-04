@@ -161,4 +161,15 @@ describe('OrderFlowComponent', () => {
     expect(component.previewItem()).toBe(secondDish);
     expect(component.activeHeroItem()).toBe(secondDish);
   });
+
+  it('should filter categories according to activeCategoryFilter', () => {
+    expect(component.activeCategoryFilter()).toBe('all');
+    expect(component.filteredCategories().length).toBe(1);
+
+    component.setCategoryFilter('oven');
+    expect(component.filteredCategories().length).toBe(1);
+
+    component.setCategoryFilter('drinks');
+    expect(component.filteredCategories().length).toBe(0);
+  });
 });

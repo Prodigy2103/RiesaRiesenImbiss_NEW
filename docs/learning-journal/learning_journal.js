@@ -1,5 +1,26 @@
 const learningJournalData = [
   {
+    date: "2026-12-04",
+    title: "Bistro-Light-Redesign (Schritte 1–3), Preis-/Badge-Ausrichtung & Schnellfilter-Leiste",
+    tasks: [
+      "Aufhellung des Bistro-Split-Menüs (_menu-bistro-split.scss) auf die helle Creme-/Beige-Palette ($imbiss-cream, $imbiss-bg-light, #c45d0d) inklusive Anthrazit-Bildrahmen ($imbiss-card-dark) mit weißem Food-Glow",
+      "Typografie- & Layout-Fix in Schritt 2: Feste Breiten für .item-price (5.5rem rechtsbündig, tabular-nums), .hero-badge (3rem) und .item-number (2.4rem) gegen Springen bei Ziffernwechsel",
+      "Redesign von OrderSummaryComponent (Schritt 3) auf den hellen Bistro-Split-Look (Vorschlag 1): Zweispaltige Aufteilung in Bestellliste + Zwischensumme-Footer links und Abhol-/Lieferformular rechts",
+      "Projektweite Scrollbar-Ausblendung über das zentrale Mixin @include all.hide-scrollbar in _order-summary-list.scss, order-summary.component.scss und _menu-bistro-split.scss",
+      "Redesign von Schritt 1 ('Was darf es sein?') nach Vorschlag 5: Typisierte Schnellfilter-Leiste (Alle, Vom Spieß, Teig & Ofen, Vegetarisch, Getränke) mit Signal-Filterung (filteredCategories) und hellen Bistro-Karten mit dauerhaft sichtbarem 'Auswählen'-Button",
+      "Absicherung aller Änderungen über Unit-Tests (71/71 SUCCESS) und Production-Build (ng build)"
+    ],
+    learnings: [
+      "Tabular-Nums & feste Badge-Breiten: Proportionale Fonts wie Orbitron erzeugen bei unterschiedlichen Ziffern ('1' vs '8') horizontales Springen. Feste Breiten (width/min-width) plus font-variant-numeric: tabular-nums halten Dot-Leader und Badges exakt bündig.",
+      "Zentrale Style-Mixins statt lokaler Overrides: Lokale ::-webkit-scrollbar-Regeln überschreiben globale Scrollbar-Resets. Durch konsequente Nutzung von @include all.hide-scrollbar bleibt das Scroll-Verhalten konsistent.",
+      "Signal-basierte Kategorie-Filterung: Ein schlankes Type-Safe-Mapping (CategoryFilterKey -> Keys) kombiniert mit computed() ermöglicht sofortige Kategorie-Filterung ohne zusätzliche Backend-Queries."
+    ],
+    openTodos: [
+      "Am Wochenende nach Go-Live: Temporäre Kategorie 'veg-teller' in Firestore entfernen und auf master auf 'menuItems_New' umstellen",
+      "Nach Kundenabnahme: Branch test_newDesign_pickCard und sunday_closed sauber in master zusammenführen"
+    ]
+  },
+  {
     date: "2026-11-09",
     title: "Lighthouse 100/100 Audit-Loop, Bistro-Split Menü-Redesign, Responsive Title Fix & Branch-Separation",
     tasks: [

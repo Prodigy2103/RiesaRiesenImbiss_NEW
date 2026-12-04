@@ -5,135 +5,138 @@
     </div>
 
     <div class="summary-container">
-        <div class="summary-list">
-            @for (item of order.items(); track (item.id + $index)) {
-            <div class="summary-row">
-                <div class="item-info">
-                    <div class="main-item-line">
-                        <span class="qty animate-pop">{{ item.quantity }}x</span>
-                        <span class="name">{{ item.name }}</span>
-                    </div>
+        <div class="summary-list-card">
+            <div class="summary-card-header">
+                <h3>Deine Bestellung</h3>
+                <span class="items-count-badge">{{ order.items().length }} Positionen</span>
+            </div>
 
-                    @if (item.selectedExtras && item.selectedExtras.length > 0) {
-                    <div class="item-extras-inline">
-                        @for (extra of item.selectedExtras; track extra.id) {
-                        <span class="extra-badge">+ {{ extra.name }}</span>
+            <div class="summary-list">
+                @for (item of order.items(); track (item.id + $index)) {
+                <div class="summary-row">
+                    <div class="item-info">
+                        <div class="main-item-line">
+                            <span class="qty animate-pop">{{ item.quantity }}x</span>
+                            <span class="name">{{ item.name }}</span>
+                        </div>
+
+                        @if (item.selectedExtras && item.selectedExtras.length > 0) {
+                        <div class="item-extras-inline">
+                            @for (extra of item.selectedExtras; track extra.id) {
+                            <span class="extra-badge">+ {{ extra.name }}</span>
+                            }
+                        </div>
                         }
                     </div>
-                    }
-                </div>
 
-                <div class="item-controls">
-                    <app-neon-button variant="primary" (click)="order.decrementQuantity($index)">-</app-neon-button>
-                    <span class="item-price">{{ (item.price * item.quantity) | number:'1.2-2' }} €</span>
-                    <app-neon-button variant="primary" (click)="order.incrementQuantity($index)">+</app-neon-button>
+                    <div class="item-controls">
+                        <app-neon-button variant="primary" (click)="order.decrementQuantity($index)">-</app-neon-button>
+                        <span class="item-price">{{ (item.price * item.quantity) | number:'1.2-2' }} €</span>
+                        <app-neon-button variant="primary" (click)="order.incrementQuantity($index)">+</app-neon-button>
+                    </div>
                 </div>
+                }
             </div>
-            }
+
+            <div class="summary-total-footer">
+                <span class="total-label">Zwischensumme</span>
+                <span class="total-amount">{{ order.total() | number:'1.2-2' }} €</span>
+            </div>
         </div>
 
-        <div class="extras-local">
-            <div class="customer-btn">
+        <div class="summary-checkout-card">
+            <div class="summary-card-header">
+                <h3>{{ order.deliveryType() === 'delivery' ? 'Lieferung & Kundendaten' : 'Abholung & Kundendaten' }}</h3>
+            </div>
+
+            <div class="checkout-card-body">
+                <div class="buttons-container">
+                    <app-neon-button [class.active]="order.deliveryType() === 'pickup'" (click)="setMode('pickup')">
+                        Abholung
+                    </app-neon-button>
+                    <app-neon-button [class.active]="order.deliveryType() === 'delivery'"
+                        [disabled]="!isDeliveryAvailable()" (click)="setMode('delivery')">
+                        Lieferung
+                    </app-neon-button>
+                </div>
+
+                @if (order.deliveryType() === 'delivery') {
+                <div class="delivery-info-panel">
+                    <div class="delivery-hours-box">
+                        <span class="hours-badge">UNSERE LIEFERZEITEN</span>
+                        <span class="hours-range">Mo – Sa: 11:00 – 21:00 Uhr</span>
+                    </div>
+
+                    <div class="zip-input-group">
+                        <label for="zipCode">Liefer-PLZ</label>
+                        <input id="zipCode" type="text" class="neon-input" [value]="order.zipCode()"
+                            (input)="onZipInput($event)" placeholder="01587" maxlength="5" />
+                    </div>
+
+                    <div class="status-alerts">
+                        @if (order.zipCode().length === 5) {
+                        @if (!order.isAreaSupported()) {
+                        <div class="alert alert-danger">Wir liefern leider nicht nach {{ order.zipCode() }}.</div>
+                        } @else if (!order.isMovReached()) {
+                        <div class="alert alert-warning">
+                            Noch <strong>{{ order.missingAmount() | number:'1.2-2' }} €</strong> bis zum Minimum.
+                        </div>
+                        } @else {
+                        <div class="alert alert-success">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                class="inline-alert-icon" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>Mindestbestellwert erreicht!</span>
+                        </div>
+                        }
+                        } @else {
+                        <div class="alert alert-info">Bitte geben Sie eine gültige PLZ (01587 oder 01589) ein.</div>
+                        }
+                    </div>
+                </div>
+                }
+
                 <div class="customer-form">
                     <div class="input-group">
-                        <label>Name</label>
-                        <input type="text" [ngModel]="customer().name"
-                            (ngModelChange)="updateCustomerField('name', $event)"
-                            [style.color]="customer().name ? 'white' : 'rgba(255,255,255,0.4)'"
-                            placeholder="Dein Name" />
+                        <label for="customerName">Name</label>
+                        <input id="customerName" type="text" [ngModel]="customer().name"
+                            (ngModelChange)="updateCustomerField('name', $event)" placeholder="Dein Name" />
                     </div>
 
                     @if (order.deliveryType() === 'delivery') {
                     <div class="input-group">
-                        <label>Adresse (Straße & Hausnr.)</label>
-                        <input type="text" [ngModel]="customer().address"
+                        <label for="customerAddress">Adresse (Straße &amp; Hausnr.)</label>
+                        <input id="customerAddress" type="text" [ngModel]="customer().address"
                             (ngModelChange)="updateCustomerField('address', $event)"
-                            [style.color]="customer().address ? 'white' : 'rgba(255,255,255,0.4)'"
-                            [style.border-color]="isAddressInvalid() ? '#ef4444' : ''"
-                            placeholder="z. B. Hauptstraße 12" />
+                            [class.invalid-input]="isAddressInvalid()" placeholder="z. B. Hauptstraße 12" />
                     </div>
                     }
 
                     <div class="input-group">
-                        <label>Telefon</label>
-                        <input type="tel" [ngModel]="customer().phone"
-                            (ngModelChange)="updateCustomerField('phone', $event)"
-                            [style.color]="customer().phone ? 'white' : 'rgba(255,255,255,0.4)'"
-                            placeholder="Für Rückfragen" />
+                        <label for="customerPhone">Telefon</label>
+                        <input id="customerPhone" type="tel" [ngModel]="customer().phone"
+                            (ngModelChange)="updateCustomerField('phone', $event)" placeholder="Für Rückfragen" />
+                    </div>
+
+                    <div class="input-group scheduled-time-group">
+                        <label for="scheduledTime">
+                            {{ order.deliveryType() === 'delivery' ? 'Gewünschte Lieferzeit' : 'Abholzeit' }}
+                        </label>
+                        <input id="scheduledTime" type="time" [ngModel]="customer().scheduledTime"
+                            (ngModelChange)="updateCustomerField('scheduledTime', $event)" class="neon-input"
+                            [min]="minTime()" />
+                        <span class="time-hint">Schnellstmöglich oder wählen Sie selber eine Zeit</span>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="total-bar">
-            <p>Zwischensumme: {{ order.total() | number:'1.2-2' }} €</p>
-
-            @if (order.deliveryType() === 'delivery') {
-            <div class="zip-input-group">
-                <label for="zipCode">Liefer-PLZ</label>
-                <input id="zipCode" type="text" class="neon-input" [value]="order.zipCode()"
-                    (input)="onZipInput($event)" placeholder="00000" maxlength="5">
-            </div>
-
-            <div class="status-alerts mt-2">
-                @if (order.zipCode().length === 5) {
-                @if (!order.isAreaSupported()) {
-                <div class="alert alert-danger">Wir liefern leider nicht nach {{ order.zipCode() }}.</div>
-                } @else if (!order.isMovReached()) {
-                <div class="alert alert-warning">
-                    Noch <strong>{{ order.missingAmount() | number:'1.2-2' }} €</strong> bis zum Minimum.
+                <div class="actions">
+                    <app-neon-button variant="primary" [disabled]="isOrderInvalid()" (click)="submitOrder()">
+                        Jetzt zahlungspflichtig bestellen
+                    </app-neon-button>
                 </div>
-                } @else {
-                <div class="alert alert-success">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
-                        stroke-linecap="round" stroke-linejoin="round" class="inline-alert-icon" aria-hidden="true">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Mindestbestellwert erreicht!</span>
-                </div>
-                }
-                } @else {
-                <div class="alert alert-info">Bitte geben Sie eine gültige PLZ ( 01587 oder 01589) ein.</div>
-                }
             </div>
-            }
-        </div>
-
-        <div class="delivery-toggle">
-            <div class="input-group scheduled-time-group">
-                <label>
-                    {{ order.deliveryType() === 'delivery' ? 'Gewünschte Lieferzeit' : 'Abholzeit' }}
-                </label>
-                <div class="time-picker-wrapper">
-                    <input type="time" [ngModel]="customer().scheduledTime"
-                        (ngModelChange)="updateCustomerField('scheduledTime', $event)" class="neon-input"
-                        [min]="minTime()" />
-                    <span class="time-hint">Schnellstmöglich oder wählen Sie selber eine Zeit</span>
-                </div>
-
-                @if (order.deliveryType() === 'delivery') {
-                <div class="delivery-hours-box">
-                    <span class="hours-badge">UNSERE LIEFERZEITEN</span>
-                    <span class="hours-range">Mo – Sa: 11:00 – 21:00 Uhr • So: 13:00 – 19:30 Uhr</span>
-                </div>
-                }
-            </div>
-
-            <div class="buttons-container">
-                <app-neon-button [class.active]="order.deliveryType() === 'pickup'" (click)="setMode('pickup')">
-                    Abholung
-                </app-neon-button>
-                <app-neon-button [class.active]="order.deliveryType() === 'delivery'"
-                    [disabled]="!isDeliveryAvailable()" (click)="setMode('delivery')">
-                    Lieferung
-                </app-neon-button>
-            </div>
-        </div>
-
-        <div class="actions">
-            <app-neon-button variant="primary" [disabled]="isOrderInvalid()" (click)="submitOrder()">
-                Jetzt zahlungspflichtig bestellen
-            </app-neon-button>
         </div>
     </div>
 </div>

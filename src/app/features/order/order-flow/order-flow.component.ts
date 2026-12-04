@@ -8,6 +8,20 @@ import { NeonButtonComponent } from '../../../shared/ui/neon-button/neon-button.
 import { DataService } from '../../../shared/services/data.services';
 import { OrderSummaryComponent } from '../order-summary/order-summary.component';
 
+type CategoryFilterKey = 'all' | 'meat' | 'oven' | 'veggie' | 'drinks';
+
+interface CategoryFilterOption {
+  key: CategoryFilterKey;
+  label: string;
+}
+
+const CATEGORY_FILTER_GROUPS: Record<Exclude<CategoryFilterKey, 'all'>, string[]> = {
+  meat: ['doener', 'dueruem', 'doener-box', 'doener-teller', 'lahmacun'],
+  oven: ['pide', 'pizza', 'casserole', 'taco', 'kumpir', 'noodle', 'pommes'],
+  veggie: ['doener-veg', 'dueruem-veg', 'salad', 'veg-teller'],
+  drinks: ['alkfree', 'bottle'],
+};
+
 @Component({
   selector: 'app-order-flow',
   standalone: true,
@@ -25,6 +39,26 @@ export class OrderFlowComponent {
 
   readonly EXTRAS = signal<OrderItem[]>(EXTRAS_LIST);
   readonly TACO_ID = 'CVnnpJ5lvCwIeOHeEc0Z';
+  readonly activeCategoryFilter = signal<CategoryFilterKey>('all');
+  readonly categoryFilterOptions: CategoryFilterOption[] = [
+    { key: 'all', label: 'Alle' },
+    { key: 'meat', label: 'Vom Spieß' },
+    { key: 'oven', label: 'Teig & Ofen' },
+    { key: 'veggie', label: 'Vegetarisch' },
+    { key: 'drinks', label: 'Getränke' },
+  ];
+
+  readonly filteredCategories = computed<Category[]>(() => {
+    const activeFilter = this.activeCategoryFilter();
+    const allCategories = this.categories() as Category[];
+    if (activeFilter === 'all') return allCategories;
+    const allowedKeys = CATEGORY_FILTER_GROUPS[activeFilter];
+    return allCategories.filter(cat => allowedKeys.includes(cat.key?.toLowerCase()));
+  });
+
+  setCategoryFilter(filterKey: CategoryFilterKey): void {
+    this.activeCategoryFilter.set(filterKey);
+  }
 
   selectedItem = signal<OrderItem | null>(null);
   selectedIngredientInfo = signal<IngredientDetail[] | null>(null);
