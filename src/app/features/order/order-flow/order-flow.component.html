@@ -23,14 +23,6 @@
                     <img [src]="cat.img" [alt]="cat.label" />
 
                     <div class="hover-details">
-                        <div class="ingredients-container" (click)="handleDescriptionClick(cat, $event)">
-                            @for (part of getIngredients(cat.description); track $index; let last = $last) {
-                            <span class="text-part" [class.clickable-text]="cat.id === TACO_ID">
-                                {{ part }}{{ last ? '' : ',' }}
-                            </span>
-                            }
-                        </div>
-
                         <app-neon-button variant="link" class="modal-close-neon"
                             (click)="passCategory(cat.key, $event)">
                             Wählen
@@ -40,6 +32,13 @@
 
                 <div class="card-info">
                     <h3>{{ cat.label }}</h3>
+                    <div class="ingredients-container" (click)="handleDescriptionClick(cat, $event)">
+                        @for (part of getIngredients(cat.description); track $index; let last = $last) {
+                        <span class="text-part" [class.clickable-text]="cat.id === TACO_ID">
+                            {{ part }}{{ last ? '' : ',' }}
+                        </span>
+                        }
+                    </div>
                 </div>
             </div>
             }
@@ -162,4 +161,3 @@
     </div>
 
 </section>
-

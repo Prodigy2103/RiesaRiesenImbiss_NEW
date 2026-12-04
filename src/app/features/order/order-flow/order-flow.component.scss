@@ -197,7 +197,6 @@
                         @include all.size($w: 70%, $h: 70%);
                         object-fit: contain;
                         filter: drop-shadow(0 0 1rem all.$white-glass);
-                        padding: 2rem 0 0 0;
                     }
 
                     .hover-details {
@@ -207,29 +206,7 @@
                         @include all.fl($flexdir: column, $jc: end, $alit: center);
                         gap: 0.8rem;
                         padding: 1rem;
-                        // background: rgba(0, 0, 0, 0.4);
                         pointer-events: none;
-
-                        .ingredients-container {
-                            pointer-events: auto;
-                            font-size: 1rem;
-                            text-align: center;
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            display: -webkit-box;
-                            line-clamp: 2;
-                            -webkit-box-orient: vertical;
-                            overflow: hidden;
-                            // background: rgba(182, 181, 181, 0.5);
-                            position: absolute;
-                            top: 0;
-                            left: 0;
-                            padding: 0.8rem;
-                            height: 15dvh;
-                            width: 100%;
-                            color: #ffffff;
-                        }
 
                         app-neon-button {
                             pointer-events: auto;
@@ -264,6 +241,25 @@
                         color: all.$imbiss-card-dark;
                     }
 
+                    .ingredients-container {
+                        margin-top: 0.25rem;
+                        font-size: 0.85rem;
+                        line-height: 1.25;
+                        text-align: center;
+                        display: -webkit-box;
+                        -webkit-line-clamp: 2;
+                        line-clamp: 2;
+                        -webkit-box-orient: vertical;
+                        overflow: hidden;
+                        color: rgba(all.$imbiss-card-dark, 0.85);
+
+                        .clickable-text {
+                            cursor: pointer;
+                            text-decoration: underline;
+                            color: all.$imbiss-orange;
+                        }
+                    }
+
                     .price {
                         color: all.$imbiss-orange;
                         font-weight: bold;
@@ -292,6 +288,7 @@
         opacity: 0;
         transform: translate(-50%, -1.2rem);
     }
+
     to {
         opacity: 1;
         transform: translate(-50%, 0);
