@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { KitchenInternalMonitorComponent } from './kitchen-internal-monitor.component';
 import { AdminService } from '../../shared/services/admin.service';
 import { OrderService } from '../../shared/services/order.service';
+import { DataService } from '../../shared/services/data.services';
 import { signal, WritableSignal } from '@angular/core';
 import { Order } from '../../shared/modals/order.model';
 import { Timestamp } from '@angular/fire/firestore';
@@ -10,20 +11,32 @@ describe('KitchenInternalMonitorComponent', () => {
   let component: KitchenInternalMonitorComponent;
   let fixture: ComponentFixture<KitchenInternalMonitorComponent>;
   let adminServiceSpy: jasmine.SpyObj<AdminService>;
+  let isDeliveryEnabledSignal: WritableSignal<boolean>;
 
   beforeEach(async () => {
-    adminServiceSpy = jasmine.createSpyObj<AdminService>('AdminService', ['startListening', 'stopListening']);
+    adminServiceSpy = jasmine.createSpyObj<AdminService>('AdminService', [
+      'startListening',
+      'stopListening',
+      'setDeliveryEnabled'
+    ]);
+    adminServiceSpy.setDeliveryEnabled.and.resolveTo();
     (adminServiceSpy as { orders: WritableSignal<Order[]> }).orders = signal<Order[]>([]);
+    isDeliveryEnabledSignal = signal(true);
 
     const mockOrderService = {
       archiveOrder: jasmine.createSpy('archiveOrder').and.resolveTo()
+    };
+
+    const mockDataService = {
+      isDeliveryEnabled: isDeliveryEnabledSignal
     };
 
     await TestBed.configureTestingModule({
       imports: [KitchenInternalMonitorComponent],
       providers: [
         { provide: AdminService, useValue: adminServiceSpy },
-        { provide: OrderService, useValue: mockOrderService }
+        { provide: OrderService, useValue: mockOrderService },
+        { provide: DataService, useValue: mockDataService }
       ]
     }).compileComponents();
 
@@ -85,5 +98,15 @@ describe('KitchenInternalMonitorComponent', () => {
     expect(printSection.textContent).toContain('*** LIEFERUNG ***');
     expect(printSection.textContent).toContain('LIEFERZEIT: 18:15 UHR');
     expect(printSection.querySelector('.customer-address-print')?.textContent).toContain('Hauptstraße 12');
+  });
+
+  it('sollte Lieferservice erst beim zweiten Klick (Bestätigung) umschalten', async () => {
+    await component.handleDeliveryToggle();
+    expect(component.isConfirmingDeliveryToggle()).toBeTrue();
+    expect(adminServiceSpy.setDeliveryEnabled).not.toHaveBeenCalled();
+
+    await component.handleDeliveryToggle();
+    expect(component.isConfirmingDeliveryToggle()).toBeFalse();
+    expect(adminServiceSpy.setDeliveryEnabled).toHaveBeenCalledWith(false);
   });
 });

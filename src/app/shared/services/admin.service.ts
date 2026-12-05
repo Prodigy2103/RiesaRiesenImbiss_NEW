@@ -1,5 +1,5 @@
 import { Injectable, signal, inject, NgZone } from '@angular/core';
-import { Firestore, collection, query, where, onSnapshot, updateDoc, doc, orderBy, deleteDoc, Unsubscribe, DocumentChange, QuerySnapshot } from '@angular/fire/firestore';
+import { Firestore, collection, query, where, onSnapshot, updateDoc, setDoc, doc, orderBy, deleteDoc, Unsubscribe, DocumentChange, QuerySnapshot } from '@angular/fire/firestore';
 import { Order, OrderStatus } from '../modals/order.model';
 import { Observable } from 'rxjs';
 
@@ -62,6 +62,11 @@ export class AdminService {
   public async updateStatus(orderId: string, status: OrderStatus): Promise<void> {
     const documentReference = doc(this.firestore, 'orders', orderId);
     await updateDoc(documentReference, { status });
+  }
+
+  public async setDeliveryEnabled(isEnabled: boolean): Promise<void> {
+    const settingReference = doc(this.firestore, 'settings', 'delivery');
+    await setDoc(settingReference, { isDeliveryEnabled: isEnabled }, { merge: true });
   }
 
   public async deleteOrder(orderId: string): Promise<void> {

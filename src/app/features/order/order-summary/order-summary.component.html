@@ -120,8 +120,16 @@
             </div>
 
             @if (!isPickupAvailable() && !isDeliveryAvailable()) {
-            <div class="alert alert-danger">
-                Sonntags geschlossen – Heute sind leider keine Bestellungen oder Abholungen möglich.
+            <div class="status-alerts">
+                <div class="alert alert-danger">
+                    Sonntags geschlossen – Heute sind leider keine Bestellungen oder Abholungen möglich.
+                </div>
+            </div>
+            } @else if (isWithinDeliveryWindow() && !dataService.isDeliveryEnabled()) {
+            <div class="status-alerts">
+                <div class="alert alert-warning">
+                    Lieferung aktuell nicht verfügbar – heute ist nur Abholung möglich.
+                </div>
             </div>
             }
 

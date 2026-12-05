@@ -1,15 +1,20 @@
 const learningJournalData = [
   {
     date: "2026-12-05",
-    title: "Go-Live-Umstellung auf menuItems_New im Master & Firestore-Datenabgleich",
+    title: "Go-Live-Umstellung auf menuItems_New, Echtzeit-Lieferservice-Schalter & Disabled-Button-Fix",
     tasks: [
       "Umstellung des DataService (data.services.ts) auf die neue Firestore-Sammlung menuItems_New (Signal menuItems_New)",
       "Anpassung von OrderFlowComponent und OrderFlowComponent-Specs auf das neue Signal menuItems_New",
-      "Analyse des Firestore-Datenbestands in menuItems_New: Identifikation von Schema-Abweichungen bei den Pommes/Nuggets-(groß)-Dokumenten (img statt imgPath) sowie Erklärung zur Rolle von amount vs. quantity im OrderService"
+      "Analyse des Firestore-Datenbestands in menuItems_New: Identifikation von Schema-Abweichungen bei den Pommes/Nuggets-(groß)-Dokumenten (img statt imgPath) sowie Erklärung zur Rolle von amount vs. quantity im OrderService",
+      "Implementierung einer Echtzeit-Lieferservice-Steuerung in KitchenInternalMonitorComponent (2-Stufen-Toggle über dem Kanban-Board: Grün AKTIV / Amber Bestätigung / Rot PAUSIERT)",
+      "Echtzeit-Synchronisation über Firestore-Dokument settings/delivery in DataService (onSnapshot), AdminService (setDeliveryEnabled) und firestore.rules",
+      "Live-Integration in OrderSummaryComponent: Automatisches Zurücksetzen auf 'pickup' per effect() sowie Warn-Banner bei pausiertem Lieferservice; Ergänzung von &:disabled in NeonButtonComponent (64/64 Tests grün, ng build erfolgreich)"
     ],
     learnings: [
       "OrderItem-Schema & Normalisierung: Der Warenkorb (OrderService) nutzt für Stückzahlen ausschließlich quantity, nicht amount. Wichtiger für das Rendering ist das exakte Feld imgPath, da normalizeMenuItem sonst auf '/' zurückfällt.",
-      "Konsistenz zwischen Firestore-Dokumenten und TypeScript-Modellen: Abweichende Feldnamen (img statt imgPath) fallen erst beim Rendern im Frontend auf und sollten direkt beim Einpflegen in Firestore abgeglichen werden."
+      "Konsistenz zwischen Firestore-Dokumenten und TypeScript-Modellen: Abweichende Feldnamen (img statt imgPath) fallen erst beim Rendern im Frontend auf und sollten direkt beim Einpflegen in Firestore abgeglichen werden.",
+      "Echtzeit-Feature-Flags mit Firestore Security Rules: Ein globaler Betriebsschalter (settings/delivery) per onSnapshot wirkt sofort auf alle offenen Kunden-Sessions, setzt aber voraus, dass die entsprechenden Security Rules in der Firebase Console veröffentlicht sind.",
+      "Kapselung von :disabled-Styles in UI-Komponenten: Wenn eine Wrapper-Komponente (app-neon-button) ein internes <button [disabled]> rendert, muss &:disabled direkt im Component-SCSS definiert sein, da Host-Selektoren auf [disabled] bei Property-Binding nicht greifen."
     ],
     openTodos: [
       "In Firestore bei '76-nuggets-mit-pommes-10er-groß' und '76-nuggets-mit-pommes-5er groß' das Feld 'img' in 'imgPath' umbenennen und Preise prüfen",

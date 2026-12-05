@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, computed, NgZone, DestroyRef } from '@angular/core';
+import { Component, inject, signal, OnInit, computed, effect, NgZone, DestroyRef } from '@angular/core';
 import { OrderService } from '../../../shared/services/order.service';
 import { Router } from '@angular/router';
 import { NeonButtonComponent } from '../../../shared/ui/neon-button/neon-button.component';
@@ -46,9 +46,18 @@ export class OrderSummaryComponent implements OnInit {
   public isLoading = signal(false);
   public minTime = signal('');
   public isCustomTimeSelected = signal(false);
-  public isDeliveryAvailable = signal(isWithinDeliveryHours(new Date()));
+  public isWithinDeliveryWindow = signal(isWithinDeliveryHours(new Date()));
+  public isDeliveryAvailable = computed(() => this.isWithinDeliveryWindow() && this.dataService.isDeliveryEnabled());
   public isPickupAvailable = signal(isWithinPickupHours(new Date()));
   public customer = signal<CustomerData>({ name: '', address: '', phone: '', scheduledTime: '' });
+
+  constructor() {
+    effect(() => {
+      if (!this.isDeliveryAvailable() && this.order.deliveryType() === 'delivery') {
+        this.order.deliveryType.set('pickup');
+      }
+    });
+  }
 
   public isAddressInvalid = computed(() => {
     const rawAddress = this.customer().address.trim();
@@ -104,11 +113,11 @@ export class OrderSummaryComponent implements OnInit {
   }
 
   private syncDeliveryWindow(referenceDate: Date): void {
-    const canDeliverNow = isWithinDeliveryHours(referenceDate);
+    const canDeliverInWindow = isWithinDeliveryHours(referenceDate);
     const canPickupNow = isWithinPickupHours(referenceDate);
-    this.isDeliveryAvailable.set(canDeliverNow);
+    this.isWithinDeliveryWindow.set(canDeliverInWindow);
     this.isPickupAvailable.set(canPickupNow);
-    if (!canDeliverNow && this.order.deliveryType() === 'delivery') {
+    if (!this.isDeliveryAvailable() && this.order.deliveryType() === 'delivery') {
       this.order.deliveryType.set('pickup');
     }
   }

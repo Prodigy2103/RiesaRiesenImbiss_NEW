@@ -1,9 +1,10 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Timestamp } from '@angular/fire/firestore';
 import { AdminService } from '../../shared/services/admin.service';
 import { Order, OrderStatus } from '../../shared/modals/order.model';
 import { OrderService } from '../../shared/services/order.service';
+import { DataService } from '../../shared/services/data.services';
 
 type RawDateInput = Timestamp | Date | string | number | null | undefined;
 
@@ -16,10 +17,21 @@ type RawDateInput = Timestamp | Date | string | number | null | undefined;
 })
 export class KitchenInternalMonitorComponent implements OnInit, OnDestroy {
   public adminService = inject(AdminService);
+  public dataService = inject(DataService);
   private readonly orderService = inject(OrderService);
+  private readonly destroyRef = inject(DestroyRef);
 
   isMonitorActive = signal(false);
   selectedOrder = signal<Order | null>(null);
+  isDeliveryEnabled = this.dataService.isDeliveryEnabled;
+  isConfirmingDeliveryToggle = signal(false);
+  private confirmResetHandle?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.confirmResetHandle) clearTimeout(this.confirmResetHandle);
+    });
+  }
 
   newOrders = computed(() => {
     return this.adminService.orders().filter(order => order.status === 'new');
@@ -39,6 +51,27 @@ export class KitchenInternalMonitorComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.adminService.stopListening();
+  }
+
+  async handleDeliveryToggle(): Promise<void> {
+    if (!this.isConfirmingDeliveryToggle()) {
+      this.startDeliveryToggleConfirmation();
+      return;
+    }
+    this.clearDeliveryToggleConfirmation();
+    await this.adminService.setDeliveryEnabled(!this.isDeliveryEnabled());
+  }
+
+  private startDeliveryToggleConfirmation(): void {
+    this.isConfirmingDeliveryToggle.set(true);
+    this.confirmResetHandle = setTimeout(() => {
+      this.isConfirmingDeliveryToggle.set(false);
+    }, 4000);
+  }
+
+  private clearDeliveryToggleConfirmation(): void {
+    this.isConfirmingDeliveryToggle.set(false);
+    if (this.confirmResetHandle) clearTimeout(this.confirmResetHandle);
   }
 
   async handleStatusClick(order: Order): Promise<void> {

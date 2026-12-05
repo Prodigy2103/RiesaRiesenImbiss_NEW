@@ -24,7 +24,7 @@ describe('OrderSummaryComponent', () => {
   let fixture: ComponentFixture<OrderSummaryComponent>;
   let component: OrderSummaryComponent;
   let orderServiceMock: MockOrderService;
-  let dataServiceMock: { sendOrder: jasmine.Spy };
+  let dataServiceMock: { sendOrder: jasmine.Spy; isDeliveryEnabled: WritableSignal<boolean> };
   let routerMock: { navigate: jasmine.Spy };
 
   const defaultMockItem: OrderItem = {
@@ -49,7 +49,10 @@ describe('OrderSummaryComponent', () => {
       total: signal(25.50),
       finalTotal: signal(25.50)
     };
-    dataServiceMock = { sendOrder: jasmine.createSpy('sendOrder').and.resolveTo('order-123') };
+    dataServiceMock = {
+      sendOrder: jasmine.createSpy('sendOrder').and.resolveTo('order-123'),
+      isDeliveryEnabled: signal(true)
+    };
     routerMock = { navigate: jasmine.createSpy('navigate').and.resolveTo(true) };
 
     await TestBed.configureTestingModule({
@@ -138,6 +141,18 @@ describe('OrderSummaryComponent', () => {
     fixture.detectChanges();
 
     expect(component.isOrderInvalid()).toBeTrue();
+  });
+
+  it('sollte Lieferung sperren und auf Abholung zurücksetzen, wenn Küche Lieferung pausiert', () => {
+    component.calculateMinTime(new Date('2026-11-02T14:00:00'));
+    component.setMode('delivery');
+    expect(orderServiceMock.deliveryType()).toBe('delivery');
+
+    dataServiceMock.isDeliveryEnabled.set(false);
+    fixture.detectChanges();
+
+    expect(component.isDeliveryAvailable()).toBeFalse();
+    expect(orderServiceMock.deliveryType()).toBe('pickup');
   });
 
   it('sollte nach 800ms Animation zum Checkout navigieren', fakeAsync(() => {

@@ -30,6 +30,13 @@
     }
 
     &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+        filter: grayscale(0.5);
+    }
+
+    &:disabled {
         opacity: 0.35;
         pointer-events: none;
     }
