@@ -69,9 +69,15 @@ export class FooterComponent {
   }
 
   openCategoryInfo(item: FooterItem): void {
-    const category = item as unknown as InfoCategory;
-    const targetType = category.id === 'sauces' ? 'sauce' : 'ingredient';
-    this.ui.openIngredients(category.data ?? [], targetType);
+    if (!this.isInfoCategory(item)) {
+      return;
+    }
+    const targetType = item.id === 'sauces' ? 'sauce' : 'ingredient';
+    this.ui.openIngredients(item.data ?? [], targetType);
+  }
+
+  private isInfoCategory(item: FooterItem): item is InfoCategory {
+    return 'id' in item && 'label' in item && 'data' in item;
   }
 
   handleNewsClick(newsItem: FooterItem): void {

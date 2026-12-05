@@ -64,14 +64,6 @@ describe('OrderFlowComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load SAUCE_INFO_LIST into the signal when taco category is clicked', () => {
-    const tacoCategory = { id: 'tacos' } as Category;
-    const clickEvent = new MouseEvent('click');
-
-    component.handleDescriptionClick(tacoCategory, clickEvent);
-    expect(component.selectedIngredientInfo()).toEqual(SAUCE_INFO_LIST);
-  });
-
   it('should normalize the "Hausgemachte Pizza" category from DataService properly', () => {
     const allCategories = component.categories();
     const pizzaCategories = allCategories.filter(category => category.key === 'pizza');
@@ -91,10 +83,11 @@ describe('OrderFlowComponent', () => {
     });
 
     const filteredExtras = component.availableExtras();
-    const herbSauce = filteredExtras.find(extra => extra.id === '100')!;
+    const herbSauce = filteredExtras.find(extra => extra.id === '100');
 
     expect(filteredExtras.length).toBeGreaterThan(0);
     expect(herbSauce).toBeDefined();
+    if (!herbSauce) return;
     expect(component.getFreeExtraLabel(herbSauce)).toBe('Extrawunsch');
 
     component.selectedItem.set({

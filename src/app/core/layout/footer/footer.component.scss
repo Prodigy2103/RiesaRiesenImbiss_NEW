@@ -72,7 +72,6 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 // --- SOCIAL MEDIA (Manuelle Sektion im Footer) ---
 .social-links-row {
   @include all.fl($jc: center, $gap: 1.5rem);
-  padding: 1rem 0.8rem;
 
   .social-icon-link {
     min-width: 44px;

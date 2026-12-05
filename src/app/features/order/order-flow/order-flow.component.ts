@@ -38,7 +38,6 @@ export class OrderFlowComponent {
   categories = this.dataService.categories;
 
   readonly EXTRAS = signal<OrderItem[]>(EXTRAS_LIST);
-  readonly TACO_ID = 'tacos';
   readonly activeCategoryFilter = signal<CategoryFilterKey>('all');
   readonly categoryFilterOptions: CategoryFilterOption[] = [
     { key: 'all', label: 'Alle' },
@@ -50,10 +49,10 @@ export class OrderFlowComponent {
 
   readonly filteredCategories = computed<Category[]>(() => {
     const activeFilter = this.activeCategoryFilter();
-    const allCategories = this.categories() as Category[];
+    const allCategories = this.categories();
     if (activeFilter === 'all') return allCategories;
     const allowedKeys = CATEGORY_FILTER_GROUPS[activeFilter];
-    return allCategories.filter(cat => allowedKeys.includes(cat.key?.toLowerCase()));
+    return allCategories.filter(category => allowedKeys.includes(category.key?.toLowerCase()));
   });
 
   setCategoryFilter(filterKey: CategoryFilterKey): void {
@@ -80,8 +79,8 @@ export class OrderFlowComponent {
 
   readonly currentCategory = computed<Category | null>(() => {
     const currentKey = this.order.category();
-    const allCategories = this.categories() as Category[];
-    return allCategories.find(cat => cat.key === currentKey) || null;
+    const allCategories = this.categories();
+    return allCategories.find(category => category.key === currentKey) || null;
   });
 
   readonly activeHeroItem = computed<OrderItem | null>(() => {
@@ -123,13 +122,13 @@ export class OrderFlowComponent {
 
   selectedCategoryLabel = computed(() => {
     const currentKey = this.order.category();
-    const allCategories = this.categories() as Category[];
-    return allCategories.find(cat => cat.key === currentKey)?.label || 'Menü';
+    const allCategories = this.categories();
+    return allCategories.find(category => category.key === currentKey)?.label || 'Menü';
   });
 
   filteredItems = computed(() => {
     const categoryKey = this.order.category()?.toLowerCase();
-    const allProducts = this.menuItems_New() as OrderItem[];
+    const allProducts = this.menuItems_New();
     return categoryKey ? allProducts.filter(item => item.category?.toLowerCase() === categoryKey) : [];
   });
 
@@ -139,8 +138,8 @@ export class OrderFlowComponent {
   });
 
   toggleExtra(extra: OrderItem, event: Event): void {
-    const isChecked = (event.target as HTMLInputElement).checked;
-    isChecked ? this.order.addExtra(extra) : this.order.removeExtraById(extra.id);
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.target.checked ? this.order.addExtra(extra) : this.order.removeExtraById(extra.id);
   }
 
   getFreeExtraLabel(extra: OrderItem): string {
@@ -176,7 +175,8 @@ export class OrderFlowComponent {
   }
 
   confirmOrder(): void {
-    if (this.selectedItem()) this.order.addItem(this.selectedItem()!);
+    const currentItem = this.selectedItem();
+    if (currentItem) this.order.addItem(currentItem);
     this.cancelSelection();
   }
 
@@ -221,12 +221,6 @@ export class OrderFlowComponent {
     this.previewItem.set(null);
     this.order.category.set(categoryKey);
     this.order.next();
-  }
-
-  handleDescriptionClick(category: Category, event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    if (category.id === this.TACO_ID) this.selectedIngredientInfo.set([...SAUCE_INFO_LIST]);
   }
 
   public getSafeIdArray(identifiers: (string | number)[] | undefined): string[] {

@@ -1,7 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, NgZone, signal, Signal, WritableSignal } from '@angular/core';
-import { Firestore, collection, doc, getDocs, onSnapshot, query, orderBy, addDoc, serverTimestamp, where, Timestamp } from '@angular/fire/firestore';
+import { Firestore, collection, doc, getDocs, limit, onSnapshot, query, orderBy, addDoc, serverTimestamp, where, Timestamp } from '@angular/fire/firestore';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { from, map, Observable } from 'rxjs';
+import { catchError, from, map, Observable, of } from 'rxjs';
 import { OrderItem, Category, IngredientDetail, Order } from '../modals/order.model';
 
 export type NewOrderPayload = Omit<Order, 'id' | 'createdAt' | 'status'>;
@@ -77,22 +77,29 @@ export class DataService {
     }
 
     private async loadIngredientDetails(): Promise<void> {
-        const querySnapshot = await getDocs(collection(this.firestore, 'ingredient-details'));
-        const ingredientDictionary: Record<string, IngredientDetail> = {};
-
-        querySnapshot.docs.forEach(documentSnapshot => {
-            const detailPayload = documentSnapshot.data() as IngredientDetail;
-            const stringIdentifier = (detailPayload.id ?? documentSnapshot.id).toString();
-            ingredientDictionary[stringIdentifier] = { ...detailPayload, id: stringIdentifier };
-        });
-        this.ingredientDetailsMap.set(ingredientDictionary);
+        try {
+            const querySnapshot = await getDocs(collection(this.firestore, 'ingredient-details'));
+            const ingredientDictionary: Record<string, IngredientDetail> = {};
+            querySnapshot.docs.forEach(documentSnapshot => {
+                const detailPayload = documentSnapshot.data() as IngredientDetail;
+                const stringIdentifier = (detailPayload.id ?? documentSnapshot.id).toString();
+                ingredientDictionary[stringIdentifier] = { ...detailPayload, id: stringIdentifier };
+            });
+            this.ingredientDetailsMap.set(ingredientDictionary);
+        } catch (loadError) {
+            console.error('Ingredient details load error:', loadError);
+        }
     }
 
     public readonly categories: Signal<Category[]> = toSignal(
         from(getDocs(query(collection(this.firestore, 'categories'), orderBy('order', 'asc')))).pipe(
             map(querySnapshot => querySnapshot.docs.map(documentSnapshot =>
                 normalizeCategory(documentSnapshot.id, documentSnapshot.data() as Category)
-            ))
+            )),
+            catchError(loadError => {
+                console.error('Categories load error:', loadError);
+                return of([] as Category[]);
+            })
         ),
         { initialValue: [] }
     );
@@ -101,7 +108,11 @@ export class DataService {
         from(getDocs(query(collection(this.firestore, 'menuItems_New'), orderBy('order', 'asc')))).pipe(
             map(querySnapshot => querySnapshot.docs.map(documentSnapshot =>
                 normalizeMenuItem(documentSnapshot.id, documentSnapshot.data() as OrderItem)
-            ))
+            )),
+            catchError(loadError => {
+                console.error('Menu items load error:', loadError);
+                return of([] as OrderItem[]);
+            })
         ),
         { initialValue: [] }
     );
@@ -141,7 +152,8 @@ export class DataService {
             collection(this.firestore, 'orders'),
             where('createdAt', '>=', dayRange.start),
             where('createdAt', '<=', dayRange.end),
-            orderBy('createdAt', 'desc')
+            orderBy('createdAt', 'desc'),
+            limit(250)
         );
     }
 

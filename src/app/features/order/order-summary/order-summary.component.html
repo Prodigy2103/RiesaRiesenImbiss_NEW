@@ -146,6 +146,12 @@
                     </div>
                 </div>
 
+                @if (submissionError(); as errorMessage) {
+                <div class="status-alerts">
+                    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+                </div>
+                }
+
                 <div class="actions">
                     <app-neon-button variant="primary" [disabled]="isOrderInvalid()" (click)="submitOrder()">
                         Jetzt zahlungspflichtig bestellen

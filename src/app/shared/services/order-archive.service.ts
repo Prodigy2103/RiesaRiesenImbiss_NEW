@@ -1,26 +1,29 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, doc, getDocs, query, where, writeBatch, QuerySnapshot, DocumentData } from '@angular/fire/firestore';
+import { Firestore, collection, doc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch, FieldValue, QuerySnapshot, DocumentData } from '@angular/fire/firestore';
 import { Order, OrderStatus } from '../modals/order.model';
 import { formatLocalDateIso } from '../utils/date.util';
-
-export interface DateRangeBoundary {
-    startDate: Date;
-    endDate: Date;
-}
+import { calculateDayTimestampRange, DayTimestampRange } from './data.services';
 
 export interface ArchivedOrderDocument extends Omit<Order, 'status'> {
-    archivedAt: Date;
-    status: 'archived' | OrderStatus;
+    archivedAt: FieldValue;
+    status: OrderStatus;
 }
 
 interface FirestoreTimestampLike {
     toDate: () => Date;
 }
 
+function isFirestoreTimestampLike(candidate: unknown): candidate is FirestoreTimestampLike {
+    return typeof candidate === 'object'
+        && candidate !== null
+        && 'toDate' in candidate
+        && typeof (candidate as { toDate: unknown }).toDate === 'function';
+}
+
 function resolveOrderDate(rawTimestamp: unknown): Date {
     if (rawTimestamp instanceof Date) return rawTimestamp;
-    if (rawTimestamp && typeof (rawTimestamp as FirestoreTimestampLike).toDate === 'function') {
-        return (rawTimestamp as FirestoreTimestampLike).toDate();
+    if (isFirestoreTimestampLike(rawTimestamp)) {
+        return rawTimestamp.toDate();
     }
     if (typeof rawTimestamp === 'string' || typeof rawTimestamp === 'number') {
         const parsedDate = new Date(rawTimestamp);
@@ -68,12 +71,12 @@ export class OrderArchiveService {
     }
 
     async getArchivedOrders(dateString: string): Promise<Order[]> {
-        const boundary: DateRangeBoundary = this.createSingleDayBoundary(dateString);
+        const boundary = calculateDayTimestampRange(new Date(`${dateString}T00:00:00`));
         return this.queryArchivedOrdersByDateRange(boundary);
     }
 
     async getArchiveRange(endDateString: string): Promise<Order[]> {
-        const boundary: DateRangeBoundary = this.createWeekRangeBoundary(endDateString);
+        const boundary = this.createWeekRangeBoundary(endDateString);
         return this.queryArchivedOrdersByDateRange(boundary);
     }
 
@@ -86,31 +89,27 @@ export class OrderArchiveService {
     private createArchivedOrderPayload(orderToArchive: Order): ArchivedOrderDocument {
         return {
             ...orderToArchive,
-            archivedAt: new Date(),
+            archivedAt: serverTimestamp(),
             status: 'archived'
         };
     }
 
-    private createSingleDayBoundary(dateString: string): DateRangeBoundary {
-        return {
-            startDate: new Date(`${dateString}T00:00:00`),
-            endDate: new Date(`${dateString}T23:59:59`)
-        };
-    }
-
-    private createWeekRangeBoundary(endDateString: string): DateRangeBoundary {
+    private createWeekRangeBoundary(endDateString: string): DayTimestampRange {
         const startDate = new Date(`${endDateString}T00:00:00`);
         startDate.setDate(startDate.getDate() - 7);
-        const endDate = new Date(`${endDateString}T23:59:59`);
-        return { startDate, endDate };
+        const startRange = calculateDayTimestampRange(startDate);
+        const endRange = calculateDayTimestampRange(new Date(`${endDateString}T00:00:00`));
+        return { start: startRange.start, end: endRange.end };
     }
 
-    private async queryArchivedOrdersByDateRange(boundary: DateRangeBoundary): Promise<Order[]> {
+    private async queryArchivedOrdersByDateRange(boundary: DayTimestampRange): Promise<Order[]> {
         const archiveCollection = collection(this.firestore, 'archivedOrders');
         const rangeQuery = query(
             archiveCollection,
-            where('createdAt', '>=', boundary.startDate),
-            where('createdAt', '<=', boundary.endDate)
+            where('createdAt', '>=', boundary.start),
+            where('createdAt', '<=', boundary.end),
+            orderBy('createdAt', 'desc'),
+            limit(500)
         );
         const querySnapshot = await getDocs(rangeQuery);
         return this.mapSnapshotToOrders(querySnapshot);

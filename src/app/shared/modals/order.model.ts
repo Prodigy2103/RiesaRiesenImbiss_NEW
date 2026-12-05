@@ -1,6 +1,6 @@
 import { Timestamp } from '@angular/fire/firestore';
 
-export type OrderStatus = 'new' | 'preparing' | 'ready' | 'delivery' | 'completed' | 'done';
+export type OrderStatus = 'new' | 'preparing' | 'ready' | 'delivery' | 'completed' | 'done' | 'archived';
 
 /**
  * Defines the structure for product categories.

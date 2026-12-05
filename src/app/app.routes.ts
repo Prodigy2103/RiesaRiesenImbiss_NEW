@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminAuthGuard } from './shared/guards/admin-auth.guard';
 
 export const routes: Routes = [
   {
@@ -27,12 +28,19 @@ export const routes: Routes = [
     loadComponent: () => import('./core/privacy/privacy.component').then(routeModule => routeModule.PrivacyComponent)
   },
   {
+    path: 'admin-login',
+    loadComponent: () => import('./admin/admin-login/admin-login.component')
+      .then(routeModule => routeModule.AdminLoginComponent)
+  },
+  {
     path: 'kitchen-internal',
+    canActivate: [adminAuthGuard],
     loadComponent: () => import('./admin/kitchen-internal-monitor/kitchen-internal-monitor.component')
       .then(routeModule => routeModule.KitchenInternalMonitorComponent)
   },
   {
     path: 'riesa-admin-archive',
+    canActivate: [adminAuthGuard],
     loadComponent: () => import('./shared/order-archive/order-archive.component')
       .then(routeModule => routeModule.OrderArchiveComponent)
   },

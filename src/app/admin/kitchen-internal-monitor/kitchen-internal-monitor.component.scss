@@ -46,6 +46,12 @@
 			letter-spacing: 0.04rem;
 		}
 
+		.toolbar-error {
+			color: #ef4444;
+			font-weight: 700;
+			font-size: 0.88rem;
+		}
+
 		.btn-delivery-toggle {
 			display: inline-flex;
 			align-items: center;
@@ -70,6 +76,26 @@
 			&.is-confirming {
 				background: #f59e0b;
 				color: #1a1a1c;
+			}
+		}
+
+		.toolbar-actions {
+			display: flex;
+			align-items: center;
+			gap: 0.65rem;
+		}
+
+		.btn-logout {
+			padding: 0.55rem 0.9rem;
+			border: 1px solid rgba(0, 0, 0, 0.2);
+			border-radius: 8px;
+			background: transparent;
+			color: #1a1a1c;
+			font: 700 0.85rem "Terminus", monospace;
+			cursor: pointer;
+
+			&:hover {
+				background: rgba(0, 0, 0, 0.08);
 			}
 		}
 	}

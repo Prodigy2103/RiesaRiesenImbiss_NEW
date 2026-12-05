@@ -1,28 +1,29 @@
 const learningJournalData = [
   {
     date: "2026-12-05",
-    title: "Go-Live-Umstellung auf menuItems_New, Echtzeit-Lieferservice-Schalter & Firestore-ID-Bereinigung",
+    title: "Go-Live-Umstellung, Lieferservice-Schalter, TS-/DB-Reviews & Firebase Admin Auth",
     tasks: [
       "Umstellung des DataService (data.services.ts) auf die neue Firestore-Sammlung menuItems_New (Signal menuItems_New)",
-      "Anpassung von OrderFlowComponent und OrderFlowComponent-Specs auf das neue Signal menuItems_New",
+      "Anpassung von OrderFlowComponent und OrderFlowComponent-Specs auf das neue Signal menuItems_New sowie Entfernung der redundanten Taco-Klick-Logik",
       "Analyse des Firestore-Datenbestands in menuItems_New: Identifikation von Schema-Abweichungen bei den Pommes/Nuggets-(groß)-Dokumenten (img statt imgPath) sowie Erklärung zur Rolle von amount vs. quantity im OrderService",
       "Implementierung einer Echtzeit-Lieferservice-Steuerung in KitchenInternalMonitorComponent (2-Stufen-Toggle über dem Kanban-Board: Grün AKTIV / Amber Bestätigung / Rot PAUSIERT)",
       "Echtzeit-Synchronisation über Firestore-Dokument settings/delivery in DataService (onSnapshot), AdminService (setDeliveryEnabled) und firestore.rules",
-      "Live-Integration in OrderSummaryComponent: Automatisches Zurücksetzen auf 'pickup' per effect() sowie Warn-Banner bei pausiertem Lieferservice; Ergänzung von &:disabled in NeonButtonComponent (64/64 Tests grün, ng build erfolgreich)",
-      "Umbau von OrderArchiveService auf sprechende, chronologische Dokument-IDs ({YYYY-MM-DD}_{HH-mm}_{deliveryType}_{kundenname}_{shortId}) inkl. Unit-Tests (65/65 grün) und atomarer Migration aller 75 Alt-Dokumente in archivedOrders",
-      "Atomare Umbenennung aller 14 Dokumente in ingredient-details von Zufalls-IDs auf sortierbare Slugs (01-gluten bis 14-lupinen)"
+      "Live-Integration in OrderSummaryComponent: Automatisches Zurücksetzen auf 'pickup' per effect() sowie Warn-Banner bei pausiertem Lieferservice; Ergänzung von &:disabled in NeonButtonComponent",
+      "Umbau von OrderArchiveService auf sprechende, chronologische Dokument-IDs ({YYYY-MM-DD}_{HH-mm}_{deliveryType}_{kundenname}_{shortId}) inkl. atomarer Migration aller 75 Alt-Dokumente in archivedOrders sowie Umbenennung aller 14 ingredient-details (01-gluten bis 14-lupinen)",
+      "Merge von master in test_newDesign_pickCard und Durchführung eines vollständigen TypeScript-Reviews (alle 11 Findings behoben) sowie Cloud Firestore DB-Reviews (firestore.indexes.json, catchError, limit(), serverTimestamp(), DestroyRef)",
+      "Implementierung von Firebase Admin Auth (Option A: E-Mail/Passwort + Admin-UID-Allowlist) auf dem neuen Branch feat/admin-firebase-auth: AuthService, adminAuthGuard, AdminLoginComponent, Abmelden-Button und gehärtete firestore.rules (81/81 Unit-Tests grün, ng build erfolgreich)"
     ],
     learnings: [
       "OrderItem-Schema & Normalisierung: Der Warenkorb (OrderService) nutzt für Stückzahlen ausschließlich quantity, nicht amount. Wichtiger für das Rendering ist das exakte Feld imgPath, da normalizeMenuItem sonst auf '/' zurückfällt.",
-      "Konsistenz zwischen Firestore-Dokumenten und TypeScript-Modellen: Abweichende Feldnamen (img statt imgPath) fallen erst beim Rendern im Frontend auf und sollten direkt beim Einpflegen in Firestore abgeglichen werden.",
       "Echtzeit-Feature-Flags mit Firestore Security Rules: Ein globaler Betriebsschalter (settings/delivery) per onSnapshot wirkt sofort auf alle offenen Kunden-Sessions, setzt aber voraus, dass die entsprechenden Security Rules in der Firebase Console veröffentlicht sind.",
       "Kapselung von :disabled-Styles in UI-Komponenten: Wenn eine Wrapper-Komponente (app-neon-button) ein internes <button [disabled]> rendert, muss &:disabled direkt im Component-SCSS definiert sein, da Host-Selektoren auf [disabled] bei Property-Binding nicht greifen.",
-      "Sprechende Dokument-IDs im Archiv: Chronologische IDs mit Kunden-Slug sorgen in der Firebase Console sofort für Ordnung, ohne dass bestehende Datums-Queries (where('createdAt', ...)) oder Indizes geändert werden müssen."
+      "Sprechende Dokument-IDs im Archiv: Chronologische IDs mit Kunden-Slug sorgen in der Firebase Console sofort für Ordnung, ohne dass bestehende Datums-Queries (where('createdAt', ...)) oder Indizes geändert werden müssen.",
+      "Sichere Rollout-Reihenfolge bei Firebase Auth: Neue strenge firestore.rules (isAdmin()) dürfen erst nach dem Upload des neuen Frontend-Builds auf Hostinger veröffentlicht werden, damit der laufende Alt-Client kein permission-denied erhält; dank browserLocalPersistence bleibt das Küchen-Gerät nach einmaligem Login dauerhaft angemeldet."
     ],
     openTodos: [
-      "In Firestore bei '76-nuggets-mit-pommes-10er-groß' und '76-nuggets-mit-pommes-5er groß' das Feld 'img' in 'imgPath' umbenennen und Preise prüfen",
-      "Temporäre Kategorie 'veg-teller' in Firestore 'categories' entfernen",
-      "Neues Bistro-Split-Design (Branch test_newDesign_pickCard) nach finaler Kundenfreigabe in master mergen"
+      "Lokal http://localhost:4200/#/kitchen-internal mit dem neuen Admin-Account testen",
+      "Neuen Build auf Hostinger hochladen, einmalig auf dem Küchen-Gerät einloggen und erst danach die gehärteten firestore.rules in der Firebase Console veröffentlichen",
+      "In Firestore bei '76-nuggets-mit-pommes-10er-groß' und '76-nuggets-mit-pommes-5er groß' das Feld 'img' in 'imgPath' umbenennen und temporäre Kategorie 'veg-teller' entfernen"
     ]
   },
   {

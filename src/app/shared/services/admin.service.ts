@@ -1,5 +1,5 @@
-import { Injectable, signal, inject, NgZone } from '@angular/core';
-import { Firestore, collection, query, where, onSnapshot, updateDoc, setDoc, doc, orderBy, deleteDoc, Unsubscribe, DocumentChange, QuerySnapshot } from '@angular/fire/firestore';
+import { DestroyRef, Injectable, signal, inject, NgZone } from '@angular/core';
+import { Firestore, collection, query, where, limit, onSnapshot, updateDoc, setDoc, doc, orderBy, deleteDoc, serverTimestamp, Unsubscribe, DocumentChange, QuerySnapshot } from '@angular/fire/firestore';
 import { Order, OrderStatus } from '../modals/order.model';
 import { Observable } from 'rxjs';
 
@@ -7,10 +7,15 @@ import { Observable } from 'rxjs';
 export class AdminService {
   private firestore = inject(Firestore);
   private zone = inject(NgZone);
+  private destroyRef = inject(DestroyRef);
 
   public orders = signal<Order[]>([]);
   private unsubscribe: Unsubscribe | null = null;
   private isInitialLoad = true;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.stopListening());
+  }
 
   public startListening(): void {
     if (this.unsubscribe) return;
@@ -19,7 +24,8 @@ export class AdminService {
       collection(this.firestore, 'orders'),
       where('status', '!=', 'done'),
       orderBy('status', 'asc'),
-      orderBy('createdAt', 'asc')
+      orderBy('createdAt', 'asc'),
+      limit(100)
     );
 
     this.unsubscribe = onSnapshot(activeOrdersQuery, (snapshot) => {
@@ -61,7 +67,7 @@ export class AdminService {
 
   public async updateStatus(orderId: string, status: OrderStatus): Promise<void> {
     const documentReference = doc(this.firestore, 'orders', orderId);
-    await updateDoc(documentReference, { status });
+    await updateDoc(documentReference, { status, updatedAt: serverTimestamp() });
   }
 
   public async setDeliveryEnabled(isEnabled: boolean): Promise<void> {

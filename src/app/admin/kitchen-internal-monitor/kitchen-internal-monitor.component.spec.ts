@@ -3,6 +3,8 @@ import { KitchenInternalMonitorComponent } from './kitchen-internal-monitor.comp
 import { AdminService } from '../../shared/services/admin.service';
 import { OrderService } from '../../shared/services/order.service';
 import { DataService } from '../../shared/services/data.services';
+import { AuthService } from '../../shared/services/auth.service';
+import { provideRouter } from '@angular/router';
 import { signal, WritableSignal } from '@angular/core';
 import { Order } from '../../shared/modals/order.model';
 import { Timestamp } from '@angular/fire/firestore';
@@ -31,12 +33,18 @@ describe('KitchenInternalMonitorComponent', () => {
       isDeliveryEnabled: isDeliveryEnabledSignal
     };
 
+    const mockAuthService = {
+      signOutUser: jasmine.createSpy('signOutUser').and.resolveTo()
+    };
+
     await TestBed.configureTestingModule({
       imports: [KitchenInternalMonitorComponent],
       providers: [
+        provideRouter([]),
         { provide: AdminService, useValue: adminServiceSpy },
         { provide: OrderService, useValue: mockOrderService },
-        { provide: DataService, useValue: mockDataService }
+        { provide: DataService, useValue: mockDataService },
+        { provide: AuthService, useValue: mockAuthService }
       ]
     }).compileComponents();
 

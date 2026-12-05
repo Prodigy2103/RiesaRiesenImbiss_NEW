@@ -44,6 +44,7 @@ export class OrderSummaryComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   public isLoading = signal(false);
+  public submissionError = signal<string | null>(null);
   public minTime = signal('');
   public isCustomTimeSelected = signal(false);
   public isWithinDeliveryWindow = signal(isWithinDeliveryHours(new Date()));
@@ -132,6 +133,7 @@ export class OrderSummaryComponent implements OnInit {
     if (this.isOrderInvalid() || this.isLoading() || this.order.items().length === 0) {
       return;
     }
+    this.submissionError.set(null);
     this.isLoading.set(true);
     await this.executeOrderSubmission();
   }
@@ -140,10 +142,13 @@ export class OrderSummaryComponent implements OnInit {
     const orderSnapshot = this.createOrderSnapshot();
     try {
       const orderId = await this.dataService.sendOrder(orderSnapshot);
-      this.processSuccess(orderId, orderSnapshot.customer);
+      await this.processSuccess(orderId, orderSnapshot.customer);
       localStorage.removeItem('imbiss_customer');
     } catch (orderError) {
-      this.ngZone.run(() => this.isLoading.set(false));
+      this.ngZone.run(() => {
+        this.isLoading.set(false);
+        this.submissionError.set('Bestellung konnte nicht gesendet werden. Bitte erneut versuchen.');
+      });
       console.error('Bestellfehler:', orderError);
     }
   }
@@ -158,18 +163,18 @@ export class OrderSummaryComponent implements OnInit {
     };
   }
 
-  private processSuccess(orderId: string, customerPayload: CustomerData): void {
+  private async processSuccess(orderId: string, customerPayload: CustomerData): Promise<void> {
     this.order.complete(customerPayload);
     this.order.updateId(orderId);
     this.isLoading.set(false);
-    this.ngZone.run(() => this.router.navigate(['/checkout']));
+    await this.ngZone.run(() => this.router.navigate(['/checkout']));
   }
 
   public onZipInput(inputEvent: Event): void {
-    const inputElement = inputEvent.target as HTMLInputElement;
-    const sanitizedZipCode = inputElement.value.replace(/\D/g, '').slice(0, 5);
+    if (!(inputEvent.target instanceof HTMLInputElement)) return;
+    const sanitizedZipCode = inputEvent.target.value.replace(/\D/g, '').slice(0, 5);
     this.order.zipCode.set(sanitizedZipCode);
-    inputElement.value = sanitizedZipCode;
+    inputEvent.target.value = sanitizedZipCode;
   }
 
   public persistCustomerData(): void {

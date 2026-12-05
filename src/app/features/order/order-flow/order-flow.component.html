@@ -37,9 +37,9 @@
 
                 <div class="card-info">
                     <h3>{{ cat.label }}</h3>
-                    <div class="ingredients-container" (click)="handleDescriptionClick(cat, $event)">
+                    <div class="ingredients-container">
                         @for (part of getIngredients(cat.description); track $index; let last = $last) {
-                        <span class="text-part" [class.clickable-text]="cat.id === TACO_ID">
+                        <span class="text-part">
                             {{ part }}{{ last ? '' : ',' }}
                         </span>
                         }
