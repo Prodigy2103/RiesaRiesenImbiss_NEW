@@ -19,7 +19,7 @@ export class OrderFlowComponent {
   public readonly order = inject(OrderService);
   public dataService = inject(DataService);
 
-  menuItems = this.dataService.menuItems;
+  menuItems_New = this.dataService.menuItems_New;
   categories = this.dataService.categories;
 
   readonly EXTRAS = signal<OrderItem[]>(EXTRAS_LIST);
@@ -45,7 +45,7 @@ export class OrderFlowComponent {
 
   filteredItems = computed(() => {
     const categoryKey = this.order.category()?.toLowerCase();
-    const allProducts = this.menuItems() as OrderItem[];
+    const allProducts = this.menuItems_New() as OrderItem[];
     return categoryKey ? allProducts.filter(item => item.category?.toLowerCase() === categoryKey) : [];
   });
 

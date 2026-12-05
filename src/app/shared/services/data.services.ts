@@ -82,8 +82,8 @@ export class DataService {
         { initialValue: [] }
     );
 
-    public readonly menuItems: Signal<OrderItem[]> = toSignal(
-        from(getDocs(query(collection(this.firestore, 'menuItems'), orderBy('order', 'asc')))).pipe(
+    public readonly menuItems_New: Signal<OrderItem[]> = toSignal(
+        from(getDocs(query(collection(this.firestore, 'menuItems_New'), orderBy('order', 'asc')))).pipe(
             map(querySnapshot => querySnapshot.docs.map(documentSnapshot =>
                 normalizeMenuItem(documentSnapshot.id, documentSnapshot.data() as OrderItem)
             ))

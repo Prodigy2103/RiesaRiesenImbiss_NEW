@@ -133,6 +133,28 @@
 
   
     <div class="journal-entry">
+      <span class="entry-date">2026-12-05</span>
+      <h2 class="entry-title">Go-Live-Umstellung auf menuItems_New im Master & Firestore-Datenabgleich</h2>
+
+      <h3 class="section-title">Umgesetzte Aufgaben & Refactorings</h3>
+      <ul class="task-list">
+        <li>Umstellung des DataService (data.services.ts) auf die neue Firestore-Sammlung menuItems_New (Signal menuItems_New)</li><li>Anpassung von OrderFlowComponent und OrderFlowComponent-Specs auf das neue Signal menuItems_New</li><li>Analyse des Firestore-Datenbestands in menuItems_New: Identifikation von Schema-Abweichungen bei den Pommes/Nuggets-(groß)-Dokumenten (img statt imgPath) sowie Erklärung zur Rolle von amount vs. quantity im OrderService</li>
+      </ul>
+
+      <h3 class="section-title">Zentrale Learnings & Architektur-Erkenntnisse</h3>
+      <ul class="learning-list">
+        <li>OrderItem-Schema & Normalisierung: Der Warenkorb (OrderService) nutzt für Stückzahlen ausschließlich quantity, nicht amount. Wichtiger für das Rendering ist das exakte Feld imgPath, da normalizeMenuItem sonst auf '/' zurückfällt.</li><li>Konsistenz zwischen Firestore-Dokumenten und TypeScript-Modellen: Abweichende Feldnamen (img statt imgPath) fallen erst beim Rendern im Frontend auf und sollten direkt beim Einpflegen in Firestore abgeglichen werden.</li>
+      </ul>
+
+      
+        <h3 class="section-title">Offene Punkte für die nächste Session</h3>
+        <ul class="todo-list">
+          <li>In Firestore bei '76-nuggets-mit-pommes-10er-groß' und '76-nuggets-mit-pommes-5er groß' das Feld 'img' in 'imgPath' umbenennen und Preise prüfen</li><li>Temporäre Kategorie 'veg-teller' in Firestore 'categories' entfernen</li><li>Neues Bistro-Split-Design (Branch test_newDesign_pickCard) nach finaler Kundenfreigabe in master mergen</li>
+        </ul>
+      
+    </div>
+  
+    <div class="journal-entry">
       <span class="entry-date">2026-11-03</span>
       <h2 class="entry-title">Tagesabschluss-Bon Aufteilung (Option 2), Lieferzeiten-Verlängerung & Card-Line-Clamping</h2>
 
@@ -171,7 +193,7 @@
       
         <h3 class="section-title">Offene Punkte für die nächste Session</h3>
         <ul class="todo-list">
-          <li>Hinterlegen der finalen Pizza-Gerichte in der Firestore-Collection menuItems</li><li>Optionaler Austausch der Telefonnummern- und Social-Media-Platzhalter im Footer</li>
+          <li>Hinterlegen der finalen Pizza-Gerichte in der Firestore-Collection menuItems_New</li><li>Optionaler Austausch der Telefonnummern- und Social-Media-Platzhalter im Footer</li>
         </ul>
       
     </div>

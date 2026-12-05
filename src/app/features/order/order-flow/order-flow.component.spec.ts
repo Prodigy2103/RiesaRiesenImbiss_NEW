@@ -23,7 +23,7 @@ describe('OrderFlowComponent', () => {
     };
 
     const mockDataService = {
-      menuItems: signal([]),
+      menuItems_New: signal([]),
       categories: signal([
         normalizeCategory('pizza', {
           id: 'pizza',

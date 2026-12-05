@@ -1,5 +1,23 @@
 const learningJournalData = [
   {
+    date: "2026-12-05",
+    title: "Go-Live-Umstellung auf menuItems_New im Master & Firestore-Datenabgleich",
+    tasks: [
+      "Umstellung des DataService (data.services.ts) auf die neue Firestore-Sammlung menuItems_New (Signal menuItems_New)",
+      "Anpassung von OrderFlowComponent und OrderFlowComponent-Specs auf das neue Signal menuItems_New",
+      "Analyse des Firestore-Datenbestands in menuItems_New: Identifikation von Schema-Abweichungen bei den Pommes/Nuggets-(groß)-Dokumenten (img statt imgPath) sowie Erklärung zur Rolle von amount vs. quantity im OrderService"
+    ],
+    learnings: [
+      "OrderItem-Schema & Normalisierung: Der Warenkorb (OrderService) nutzt für Stückzahlen ausschließlich quantity, nicht amount. Wichtiger für das Rendering ist das exakte Feld imgPath, da normalizeMenuItem sonst auf '/' zurückfällt.",
+      "Konsistenz zwischen Firestore-Dokumenten und TypeScript-Modellen: Abweichende Feldnamen (img statt imgPath) fallen erst beim Rendern im Frontend auf und sollten direkt beim Einpflegen in Firestore abgeglichen werden."
+    ],
+    openTodos: [
+      "In Firestore bei '76-nuggets-mit-pommes-10er-groß' und '76-nuggets-mit-pommes-5er groß' das Feld 'img' in 'imgPath' umbenennen und Preise prüfen",
+      "Temporäre Kategorie 'veg-teller' in Firestore 'categories' entfernen",
+      "Neues Bistro-Split-Design (Branch test_newDesign_pickCard) nach finaler Kundenfreigabe in master mergen"
+    ]
+  },
+  {
     date: "2026-11-03",
     title: "Tagesabschluss-Bon Aufteilung (Option 2), Lieferzeiten-Verlängerung & Card-Line-Clamping",
     tasks: [
@@ -46,7 +64,7 @@ const learningJournalData = [
       "Testbarkeit durch injizierbare Zeit: calculateMinTime(referenceDate) erlaubt Unit-Tests und Konsolen-Checks außerhalb der echten Lieferzeiten, ohne die Systemuhr zu manipulieren."
     ],
     openTodos: [
-      "Hinterlegen der finalen Pizza-Gerichte in der Firestore-Collection menuItems",
+      "Hinterlegen der finalen Pizza-Gerichte in der Firestore-Collection menuItems_New",
       "Optionaler Austausch der Telefonnummern- und Social-Media-Platzhalter im Footer"
     ]
   },
