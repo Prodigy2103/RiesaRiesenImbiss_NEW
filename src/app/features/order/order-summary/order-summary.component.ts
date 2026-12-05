@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, computed, NgZone, DestroyRef } from '@angular/core';
+import { Component, inject, signal, OnInit, computed, effect, NgZone, DestroyRef } from '@angular/core';
 import { OrderService } from '../../../shared/services/order.service';
 import { Router } from '@angular/router';
 import { NeonButtonComponent } from '../../../shared/ui/neon-button/neon-button.component';
@@ -9,10 +9,22 @@ import { CustomerData } from '../../../shared/modals/order.model';
 import { safeJsonParse } from '../../../shared/utils/storage.util';
 
 export function isWithinDeliveryHours(targetDate: Date): boolean {
-  const isSunday = targetDate.getDay() === 0;
+  if (targetDate.getDay() === 0) {
+    return false;
+  }
   const currentMinutes = targetDate.getHours() * 60 + targetDate.getMinutes();
-  const startMinutes = isSunday ? 13 * 60 : 11 * 60;
-  const endMinutes = isSunday ? 19 * 60 + 30 : 21 * 60;
+  const startMinutes = 11 * 60;
+  const endMinutes = 21 * 60;
+  return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+}
+
+export function isWithinPickupHours(targetDate: Date): boolean {
+  if (targetDate.getDay() === 0) {
+    return false;
+  }
+  const currentMinutes = targetDate.getHours() * 60 + targetDate.getMinutes();
+  const startMinutes = 11 * 60;
+  const endMinutes = 21 * 60 + 30;
   return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
 }
 
@@ -34,8 +46,18 @@ export class OrderSummaryComponent implements OnInit {
   public isLoading = signal(false);
   public minTime = signal('');
   public isCustomTimeSelected = signal(false);
-  public isDeliveryAvailable = signal(isWithinDeliveryHours(new Date()));
+  public isWithinDeliveryWindow = signal(isWithinDeliveryHours(new Date()));
+  public isDeliveryAvailable = computed(() => this.isWithinDeliveryWindow() && this.dataService.isDeliveryEnabled());
+  public isPickupAvailable = signal(isWithinPickupHours(new Date()));
   public customer = signal<CustomerData>({ name: '', address: '', phone: '', scheduledTime: '' });
+
+  constructor() {
+    effect(() => {
+      if (!this.isDeliveryAvailable() && this.order.deliveryType() === 'delivery') {
+        this.order.deliveryType.set('pickup');
+      }
+    });
+  }
 
   public isAddressInvalid = computed(() => {
     const rawAddress = this.customer().address.trim();
@@ -48,7 +70,7 @@ export class OrderSummaryComponent implements OnInit {
       return true;
     }
     if (this.order.deliveryType() === 'pickup') {
-      return false;
+      return !this.isPickupAvailable();
     }
     return !(isValidDeliveryAddress(currentCustomer.address) && this.order.isMovReached());
   });
@@ -91,15 +113,18 @@ export class OrderSummaryComponent implements OnInit {
   }
 
   private syncDeliveryWindow(referenceDate: Date): void {
-    const canDeliverNow = isWithinDeliveryHours(referenceDate);
-    this.isDeliveryAvailable.set(canDeliverNow);
-    if (!canDeliverNow && this.order.deliveryType() === 'delivery') {
+    const canDeliverInWindow = isWithinDeliveryHours(referenceDate);
+    const canPickupNow = isWithinPickupHours(referenceDate);
+    this.isWithinDeliveryWindow.set(canDeliverInWindow);
+    this.isPickupAvailable.set(canPickupNow);
+    if (!this.isDeliveryAvailable() && this.order.deliveryType() === 'delivery') {
       this.order.deliveryType.set('pickup');
     }
   }
 
   public setMode(deliveryMode: 'pickup' | 'delivery'): void {
     if (deliveryMode === 'delivery' && !this.isDeliveryAvailable()) return;
+    if (deliveryMode === 'pickup' && !this.isPickupAvailable()) return;
     this.order.deliveryType.set(deliveryMode);
   }
 

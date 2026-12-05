@@ -1,5 +1,5 @@
-import { computed, inject, Injectable, signal, Signal, WritableSignal } from '@angular/core';
-import { Firestore, collection, getDocs, query, orderBy, addDoc, serverTimestamp, where, Timestamp } from '@angular/fire/firestore';
+import { computed, DestroyRef, inject, Injectable, NgZone, signal, Signal, WritableSignal } from '@angular/core';
+import { Firestore, collection, doc, getDocs, onSnapshot, query, orderBy, addDoc, serverTimestamp, where, Timestamp } from '@angular/fire/firestore';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { from, map, Observable } from 'rxjs';
 import { OrderItem, Category, IngredientDetail, Order } from '../modals/order.model';
@@ -55,10 +55,25 @@ export function normalizeMenuItem(documentIdentifier: string, sourceItem: OrderI
 @Injectable({ providedIn: 'root' })
 export class DataService {
     private readonly firestore: Firestore = inject(Firestore);
+    private readonly destroyRef: DestroyRef = inject(DestroyRef);
+    private readonly ngZone: NgZone = inject(NgZone);
     public readonly ingredientDetailsMap: WritableSignal<Record<string, IngredientDetail>> = signal<Record<string, IngredientDetail>>({});
+    public readonly isDeliveryEnabled: WritableSignal<boolean> = signal<boolean>(true);
 
     constructor() {
         this.loadIngredientDetails();
+        this.listenToDeliverySetting();
+    }
+
+    private listenToDeliverySetting(): void {
+        const settingDocument = doc(this.firestore, 'settings', 'delivery');
+        const unsubscribe = onSnapshot(settingDocument, (snapshot) => {
+            this.ngZone.run(() => {
+                const payload = snapshot.data() as { isDeliveryEnabled?: boolean } | undefined;
+                this.isDeliveryEnabled.set(payload?.isDeliveryEnabled !== false);
+            });
+        }, (streamError) => console.error('Delivery setting listener error:', streamError));
+        this.destroyRef.onDestroy(() => unsubscribe());
     }
 
     private async loadIngredientDetails(): Promise<void> {
@@ -82,7 +97,7 @@ export class DataService {
         { initialValue: [] }
     );
 
-    public readonly menuItems: Signal<OrderItem[]> = toSignal(
+    public readonly menuItems_New: Signal<OrderItem[]> = toSignal(
         from(getDocs(query(collection(this.firestore, 'menuItems_New'), orderBy('order', 'asc')))).pipe(
             map(querySnapshot => querySnapshot.docs.map(documentSnapshot =>
                 normalizeMenuItem(documentSnapshot.id, documentSnapshot.data() as OrderItem)

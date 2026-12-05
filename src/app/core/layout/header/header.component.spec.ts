@@ -20,4 +20,20 @@ describe('HeaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('sollte sonntags den Status closed und Geschlossen liefern', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date('2026-11-29T14:00:00'));
+    expect(component.currentStatus).toBe('closed');
+    expect(component.statusText).toBe('Geschlossen');
+    jasmine.clock().uninstall();
+  });
+
+  it('sollte werktags waehrend der Oeffnungszeiten open und Geoeffnet liefern', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date('2026-11-30T14:00:00'));
+    expect(component.currentStatus).toBe('open');
+    expect(component.statusText).toBe('Geöffnet');
+    jasmine.clock().uninstall();
+  });
 });
