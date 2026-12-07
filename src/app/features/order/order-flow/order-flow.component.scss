@@ -239,6 +239,22 @@
                     border-bottom: 1px solid rgba(all.$text-main, 0.08);
                     @include all.fl($jc: center, $alit: center);
 
+                    .promo-ribbon {
+                        position: absolute;
+                        top: 0.65rem;
+                        left: 0.65rem;
+                        right: 0.65rem;
+                        z-index: 5;
+                        background: #dc2626;
+                        color: all.$white;
+                        font: 700 0.72rem 'Segoe UI', sans-serif;
+                        line-height: 1.25;
+                        padding: 0.3rem 0.55rem;
+                        border-radius: 0.45rem;
+                        box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.35);
+                        text-align: center;
+                    }
+
                     img {
                         @include all.size($w: 72%, $h: 72%);
                         object-fit: contain;

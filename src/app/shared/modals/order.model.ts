@@ -12,6 +12,7 @@ export interface Category {
     label: string;
     img: string;
     description: string;
+    promoText?: string;
     order?: number;
 }
 

@@ -49,6 +49,7 @@ export class OrderSummaryComponent implements OnInit {
   public isWithinDeliveryWindow = signal(isWithinDeliveryHours(new Date()));
   public isDeliveryAvailable = computed(() => this.isWithinDeliveryWindow() && this.dataService.isDeliveryEnabled());
   public isPickupAvailable = signal(isWithinPickupHours(new Date()));
+  public isSunday = signal(new Date().getDay() === 0);
   public customer = signal<CustomerData>({ name: '', address: '', phone: '', scheduledTime: '' });
 
   constructor() {
@@ -115,6 +116,7 @@ export class OrderSummaryComponent implements OnInit {
   private syncDeliveryWindow(referenceDate: Date): void {
     const canDeliverInWindow = isWithinDeliveryHours(referenceDate);
     const canPickupNow = isWithinPickupHours(referenceDate);
+    this.isSunday.set(referenceDate.getDay() === 0);
     this.isWithinDeliveryWindow.set(canDeliverInWindow);
     this.isPickupAvailable.set(canPickupNow);
     if (!this.isDeliveryAvailable() && this.order.deliveryType() === 'delivery') {
