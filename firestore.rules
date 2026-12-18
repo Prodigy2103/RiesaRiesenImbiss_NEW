@@ -4,7 +4,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return request.auth != null && request.auth.uid in [
-        '515vYdaR8QXcbYD3VpNAGLhUJ573'
+        'Jo4O9NV0ltX3OutyTiu1bqVnfuL2'
       ];
     }
 
