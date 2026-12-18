@@ -30,10 +30,27 @@
                 background: all.$imbiss-bg-light;
                 border-bottom: 1px solid rgba(all.$text-main, 0.08);
 
-                h3 {
-                    font: 700 1.5rem 'Orbitron Medium', serif;
-                    color: #c45d0d;
+                .header-title-row {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 0.65rem;
                     margin-bottom: 0.3rem;
+
+                    h3 {
+                        font: 700 1.5rem 'Orbitron Medium', serif;
+                        color: #c45d0d;
+                        margin: 0;
+                    }
+
+                    .promo-ribbon-inline {
+                        background: #dc2626;
+                        color: all.$white;
+                        font: 700 0.78rem 'Segoe UI', sans-serif;
+                        padding: 0.25rem 0.65rem;
+                        border-radius: 0.45rem;
+                        box-shadow: 0 0.15rem 0.5rem rgba(220, 38, 38, 0.28);
+                    }
                 }
 
                 .category-description {

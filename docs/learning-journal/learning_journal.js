@@ -1,5 +1,24 @@
 const learningJournalData = [
   {
+    date: "2026-12-07",
+    title: "Aktionstag-Promo-Ribbon, Sonntags-Alert-Fix (00:00-Übergang) & Getränke-/Food-Asset-Aufwertung",
+    tasks: [
+      "Implementierung des roten Promo-Ribbons (Vorschlag 1) für die Kategorien 'Döner' (Montags DÖNERTAG: Döner Standard nur 5,- €) und 'Dürüm' (Dienstags DÜRÜMTAG: Dürüm Standard nur 5,- €) in OrderFlowComponent, _menu-bistro-split.scss und order.model.ts",
+      "Bugfix für den Sonntags-Alert in OrderSummaryComponent: Trennung von isSunday() und den regulären Öffnungszeiten (isPickupAvailable / isDeliveryAvailable) in syncDeliveryWindow(), damit der Sonntags-Hinweis ab Montag 00:00 Uhr verschwindet",
+      "Umsetzung von Option A im Template (order-summary.component.html): Eigener Hinweis für Mo–Sa außerhalb der Öffnungszeiten (11:00–21:30 Uhr) sowie neuer Unit-Test in order-summary.component.spec.ts (78/78 SUCCESS, ng build erfolgreich)",
+      "Bild-Überarbeitung, Farbanpassung und transparente .webp-Freistellung für public/assets/CatImg/doener_noodles-Photoroom.webp, pizza_margherita.webp, bottle.webp (EFES & Radeberger) und alcFree.webp (Fanta, Coca-Cola & Sprite)"
+    ],
+    learnings: [
+      "Trennung von Tages- und Uhrzeit-Zuständen bei Signals: !isPickupAvailable() && !isDeliveryAvailable() war sowohl sonntags als auch Mo–Sa vor 11:00 Uhr false. Ein dediziertes Signal isSunday verhindert falsche Hinweistexte beim Tageswechsel.",
+      "Saubere Produktbild-Freistellung für dunkle UI-Karten: Transparente .webp-Assets ohne hart eingebrannten Karten-Hintergrund passen sich nahtlos an Hover-Effekte und Theme-Farben der Bistro-Karten an."
+    ],
+    openTodos: [
+      "In Firestore bei '76-nuggets-mit-pommes-10er-groß' und '76-nuggets-mit-pommes-5er groß' das Feld 'img' in 'imgPath' umbenennen und Preise prüfen",
+      "Temporäre Kategorie 'veg-teller' in Firestore 'categories' entfernen",
+      "Branch test_newDesign_pickCard nach finaler Abnahme in master mergen"
+    ]
+  },
+  {
     date: "2026-12-05",
     title: "Go-Live-Umstellung, Lieferservice-Schalter, TS-/DB-Reviews & Firebase Admin Auth",
     tasks: [

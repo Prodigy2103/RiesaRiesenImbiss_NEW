@@ -32,6 +32,9 @@
             @for (cat of filteredCategories(); track cat.key) {
             <div class="food-card" (click)="passCategory(cat.key, $event)">
                 <div class="image-container">
+                    @if (cat.promoText; as promo) {
+                    <span class="promo-ribbon">{{ promo }}</span>
+                    }
                     <img [src]="cat.img" [alt]="cat.label" />
                 </div>
 
@@ -68,7 +71,12 @@
         <div class="bistro-split-layout">
             <div class="flyer-menu-list">
                 <div class="flyer-list-header">
-                    <h3>{{ selectedCategoryLabel() }}</h3>
+                    <div class="header-title-row">
+                        <h3>{{ selectedCategoryLabel() }}</h3>
+                        @if (currentCategory()?.promoText; as promo) {
+                        <span class="promo-ribbon-inline">{{ promo }}</span>
+                        }
+                    </div>
                     @if (currentCategory()?.description; as catDesc) {
                     <p class="category-description">{{ catDesc }}</p>
                     } @else if (isDrinkCategory()) {

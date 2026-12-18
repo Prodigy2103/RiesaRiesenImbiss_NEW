@@ -169,4 +169,19 @@ describe('OrderSummaryComponent', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/checkout']);
     expect(component.isLoading()).toBeFalse();
   }));
+
+  it('sollte den Sonntags-Alert am Sonntag um 23:59 anzeigen und am Montag ab 00:00 durch den regulären Hinweis ersetzen', () => {
+    component.calculateMinTime(new Date('2026-11-01T23:59:00'));
+    fixture.detectChanges();
+    const sundayAlertText = fixture.nativeElement.querySelector('.alert-danger')?.textContent ?? '';
+    expect(component.isSunday()).toBeTrue();
+    expect(sundayAlertText).toContain('Sonntags geschlossen');
+
+    component.calculateMinTime(new Date('2026-11-02T00:00:00'));
+    fixture.detectChanges();
+    const mondayAlertText = fixture.nativeElement.querySelector('.alert-danger')?.textContent ?? '';
+    expect(component.isSunday()).toBeFalse();
+    expect(mondayAlertText).toContain('Aktuell geschlossen');
+    expect(mondayAlertText).not.toContain('Sonntags geschlossen');
+  });
 });

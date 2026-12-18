@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { SAUCE_INFO_LIST } from '../../../shared/modals/extras.data';
 import { OrderFlowComponent } from './order-flow.component';
 import { Category, OrderItem } from '../../../shared/modals/order.model';
 import { OrderService } from '../../../shared/services/order.service';
@@ -84,9 +83,11 @@ describe('OrderFlowComponent', () => {
 
     const filteredExtras = component.availableExtras();
     const herbSauce = filteredExtras.find(extra => extra.id === '100');
+    const tomatoSauce = filteredExtras.find(extra => extra.id === '135');
 
     expect(filteredExtras.length).toBeGreaterThan(0);
     expect(herbSauce).toBeDefined();
+    expect(tomatoSauce?.name).toBe('Tomatensauce');
     if (!herbSauce) return;
     expect(component.getFreeExtraLabel(herbSauce)).toBe('Extrawunsch');
 
@@ -98,6 +99,7 @@ describe('OrderFlowComponent', () => {
       amount: 1
     });
     expect(component.getFreeExtraLabel(herbSauce)).toBe('Inklusive');
+    expect(component.availableExtras().some(extra => extra.id === '135')).toBeFalse();
   });
 
   it('should add drink directly and display toast message when category is alkfree', () => {

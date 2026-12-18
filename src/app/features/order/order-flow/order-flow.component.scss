@@ -164,7 +164,7 @@
                 background: all.$imbiss-cream;
                 border: 1px solid rgba(all.$text-main, 0.14);
                 color: all.$text-main;
-                font: 600 0.85rem 'Orbitron Medium', sans-serif;
+                font: 600 0.85rem 'Terminus', sans-serif;
                 cursor: pointer;
                 transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -190,6 +190,7 @@
         .menu-grid {
             flex: 1;
             overflow-y: auto;
+            font-family: 'Terminus', sans-serif;
             @include all.hide-scrollbar;
             display: grid;
             gap: 1.5rem;
@@ -239,6 +240,22 @@
                     border-bottom: 1px solid rgba(all.$text-main, 0.08);
                     @include all.fl($jc: center, $alit: center);
 
+                    .promo-ribbon {
+                        position: absolute;
+                        top: 0.65rem;
+                        left: 0.65rem;
+                        right: 0.65rem;
+                        z-index: 5;
+                        background: #dc2626;
+                        color: all.$white;
+                        font: 700 0.72rem 'Terminus', sans-serif;
+                        line-height: 1.25;
+                        padding: 0.3rem 0.55rem;
+                        border-radius: 0.45rem;
+                        box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.35);
+                        text-align: center;
+                    }
+
                     img {
                         @include all.size($w: 72%, $h: 72%);
                         object-fit: contain;
@@ -265,7 +282,7 @@
                         overflow: hidden;
                         text-overflow: ellipsis;
                         white-space: normal;
-                        font: 700 1.05rem 'Orbitron Medium', serif;
+                        font: 700 1.05rem 'Terminus', sans-serif;
                         line-height: 1.25;
                         color: all.$text-main;
                     }
