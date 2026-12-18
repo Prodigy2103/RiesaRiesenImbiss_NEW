@@ -38,7 +38,6 @@ export class OrderFlowComponent {
   categories = this.dataService.categories;
 
   readonly EXTRAS = signal<OrderItem[]>(EXTRAS_LIST);
-  readonly TACO_ID = 'tacos';
   readonly activeCategoryFilter = signal<CategoryFilterKey>('all');
   readonly categoryFilterOptions: CategoryFilterOption[] = [
     { key: 'all', label: 'Alle' },
@@ -221,12 +220,6 @@ export class OrderFlowComponent {
     this.previewItem.set(null);
     this.order.category.set(categoryKey);
     this.order.next();
-  }
-
-  handleDescriptionClick(category: Category, event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    if (category.id === this.TACO_ID) this.selectedIngredientInfo.set([...SAUCE_INFO_LIST]);
   }
 
   public getSafeIdArray(identifiers: (string | number)[] | undefined): string[] {

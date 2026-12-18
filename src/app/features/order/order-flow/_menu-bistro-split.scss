@@ -122,7 +122,7 @@
                         border-radius: 0.4rem;
                         background: all.$imbiss-bg-light;
                         border: 1px solid rgba(all.$imbiss-orange, 0.45);
-                        color: #c45d0d;
+                        color: all.$imbiss-dark;
                         font: 700 0.82rem 'Orbitron Medium', sans-serif;
                         font-variant-numeric: tabular-nums;
                         flex-shrink: 0;
@@ -164,7 +164,7 @@
                     .item-price {
                         font: 700 1.05rem 'Orbitron Medium', sans-serif;
                         font-variant-numeric: tabular-nums;
-                        color: #c45d0d;
+                        color: all.$imbiss-dark;
                         min-width: 5.5rem;
                         text-align: right;
                         white-space: nowrap;

@@ -164,7 +164,7 @@
                 background: all.$imbiss-cream;
                 border: 1px solid rgba(all.$text-main, 0.14);
                 color: all.$text-main;
-                font: 600 0.85rem 'Orbitron Medium', sans-serif;
+                font: 600 0.85rem 'Terminus', sans-serif;
                 cursor: pointer;
                 transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -190,6 +190,7 @@
         .menu-grid {
             flex: 1;
             overflow-y: auto;
+            font-family: 'Terminus', sans-serif;
             @include all.hide-scrollbar;
             display: grid;
             gap: 1.5rem;
@@ -247,7 +248,7 @@
                         z-index: 5;
                         background: #dc2626;
                         color: all.$white;
-                        font: 700 0.72rem 'Segoe UI', sans-serif;
+                        font: 700 0.72rem 'Terminus', sans-serif;
                         line-height: 1.25;
                         padding: 0.3rem 0.55rem;
                         border-radius: 0.45rem;
@@ -281,7 +282,7 @@
                         overflow: hidden;
                         text-overflow: ellipsis;
                         white-space: normal;
-                        font: 700 1.05rem 'Orbitron Medium', serif;
+                        font: 700 1.05rem 'Terminus', sans-serif;
                         line-height: 1.25;
                         color: all.$text-main;
                     }
@@ -296,12 +297,6 @@
                         -webkit-box-orient: vertical;
                         overflow: hidden;
                         color: rgba(all.$text-main, 0.78);
-
-                        .clickable-text {
-                            cursor: pointer;
-                            text-decoration: underline;
-                            color: #c45d0d;
-                        }
                     }
 
                     .card-select-btn {
